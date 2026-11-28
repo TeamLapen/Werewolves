@@ -21,6 +21,8 @@ import de.teamlapen.werewolves.api.entities.player.IWerewolfPlayer;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfFormTags;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
+import de.teamlapen.werewolves.api.entities.werewolf.appearance.WerewolfAppearance;
+import de.teamlapen.werewolves.api.entities.werewolf.appearance.WerewolfAppearances;
 import de.teamlapen.werewolves.api.items.IWerewolfArmor;
 import de.teamlapen.werewolves.common.config.ModConfig;
 import de.teamlapen.werewolves.common.core.*;
@@ -35,6 +37,7 @@ import de.teamlapen.werewolves.misc.mixin.FoodStatsAccessor;
 import de.teamlapen.werewolves.misc.mixin.entity.PlayerAccessor;
 import de.teamlapen.werewolves.util.*;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -246,23 +249,33 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
     }
 
     public void setGlowingEyes(Holder<WerewolfForm> form, boolean on) {
-        this.customization.setGlowingEyes(form, on);
+        this.customization.set(form, WerewolfAppearances.GLOWING_EYES, on);
     }
 
     @Override
     public void setEyeType(Holder<WerewolfForm> form, int type) {
-        this.customization.setEyeType(form, type);
+        this.customization.set(form, WerewolfAppearances.EYES, type);
     }
 
     @Override
     public void setSkinType(Holder<WerewolfForm> form, int type) {
-        this.customization.setSkinType(form, type);
+        this.customization.set(form, WerewolfAppearances.SKIN, type);
     }
 
-    public void setSkinData(Holder<WerewolfForm> form, int[] data) {
-        this.setEyeType(form, data[0]);
-        this.setSkinType(form, data[1]);
-        this.setGlowingEyes(form, data[2] == 1);
+    /**
+     * Sets the value of an appearance option for the form
+     *
+     * @return whether the value was stored. Only options supported by the form are stored
+     */
+    public <T> boolean setAppearance(Holder<WerewolfForm> form, WerewolfAppearance<T> appearance, T value) {
+        return this.customization.set(form, appearance, value);
+    }
+
+    /**
+     * Applies the appearance values of the patch to the form. Values of options the form does not support are ignored
+     */
+    public void applyAppearance(Holder<WerewolfForm> form, DataComponentPatch appearance) {
+        this.customization.apply(form, appearance);
     }
 
     @Override
@@ -525,17 +538,22 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
 
     @Override
     public int getEyeType(Holder<WerewolfForm> form) {
-        return this.customization.getEyeType(form);
+        return this.customization.get(form, WerewolfAppearances.EYES);
     }
 
     @Override
     public int getSkinType(Holder<WerewolfForm> form) {
-        return this.customization.getSkinType(form);
+        return this.customization.get(form, WerewolfAppearances.SKIN);
     }
 
     @Override
     public boolean hasGlowingEyes(Holder<WerewolfForm> form) {
-        return this.customization.hasGlowingEyes(form);
+        return this.customization.get(form, WerewolfAppearances.GLOWING_EYES);
+    }
+
+    @Override
+    public <T> T getAppearance(@Nullable Holder<WerewolfForm> form, WerewolfAppearance<T> appearance) {
+        return form != null ? this.customization.get(form, appearance) : appearance.defaultValue();
     }
 
     public void dropEquipment() {

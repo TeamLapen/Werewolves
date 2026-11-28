@@ -2,9 +2,10 @@ package de.teamlapen.werewolves.client.core;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.teamlapen.werewolves.api.client.render.IWerewolfFormRenderer;
-import de.teamlapen.werewolves.api.client.render.WerewolfSkinAsset;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
+import de.teamlapen.werewolves.api.entities.werewolf.appearance.WerewolfAppearance;
+import de.teamlapen.werewolves.api.entities.werewolf.appearance.WerewolfAppearances;
 import de.teamlapen.werewolves.api.event.RegisterWerewolfFormRenderersEvent;
 import de.teamlapen.werewolves.client.renderer.entities.player.WerewolfPlayerBeastRenderer;
 import de.teamlapen.werewolves.client.renderer.entities.player.WerewolfPlayerSurvivalistRenderer;
@@ -34,8 +35,8 @@ public class ModPlayerRenderer {
 
     public ModPlayerRenderer(EntityRendererProvider.Context context) {
         Map<ResourceKey<WerewolfForm>, IWerewolfFormRenderer.Factory> factories = new HashMap<>();
-        factories.put(WerewolfForms.BEAST.getKey(), ctx -> new WerewolfPlayerBeastRenderer(ctx, ModSkinAssets.BEAST));
-        factories.put(WerewolfForms.SURVIVALIST.getKey(), ctx -> new WerewolfPlayerSurvivalistRenderer(ctx, ModSkinAssets.SURVIVALIST));
+        factories.put(WerewolfForms.BEAST.getKey(), ctx -> new WerewolfPlayerBeastRenderer(ctx, ModSkinAssets.BEAST, ModSkinAssets.EYES));
+        factories.put(WerewolfForms.SURVIVALIST.getKey(), ctx -> new WerewolfPlayerSurvivalistRenderer(ctx, ModSkinAssets.SURVIVALIST, ModSkinAssets.EYES));
         ModLoader.postEvent(new RegisterWerewolfFormRenderersEvent(factories, context, ModSkinAssets::get));
         factories.forEach((form, factory) -> this.renderers.put(form, factory.create(context)));
     }
@@ -47,15 +48,15 @@ public class ModPlayerRenderer {
     }
 
     /**
-     * @return the skin asset used for the given form. The human form uses the ears and claws asset, other forms the asset of their renderer
+     * @return the number of variants that can be displayed for the choice option in the given form.
+     * The human form is rendered by the player renderer with the ears and claws layer, which only supports skins.
      */
-    @Nullable
-    public WerewolfSkinAsset getSkinAsset(Holder<WerewolfForm> form) {
+    public int getChoiceCount(Holder<WerewolfForm> form, WerewolfAppearance.Choice choice) {
         if (form.is(WerewolfForms.HUMAN.getKey())) {
-            return ModSkinAssets.HUMAN;
+            return choice == WerewolfAppearances.SKIN ? ModSkinAssets.HUMAN.getSkinCount() : 0;
         }
         IWerewolfFormRenderer<?> renderer = getRenderer(form);
-        return renderer != null ? renderer.getSkinAsset() : null;
+        return renderer != null ? renderer.getChoiceCount(choice) : 0;
     }
 
     /**

@@ -1,5 +1,6 @@
 package de.teamlapen.werewolves.client.renderer.entities;
 
+import de.teamlapen.werewolves.client.core.ModSkinAssets;
 import de.teamlapen.werewolves.client.model.WerewolfBaseModel;
 import de.teamlapen.werewolves.client.renderer.entities.layer.WerewolfEntityFaceOverlayLayer;
 import de.teamlapen.werewolves.common.world.entities.werewolf.WerewolfBaseEntity;
@@ -13,7 +14,7 @@ public class WerewolfRenderer<T extends WerewolfBaseEntity> extends MobRenderer<
 
     public WerewolfRenderer(EntityRendererProvider.Context context, WerewolfBaseModel entityModelIn, float shadowSizeIn, Identifier[] textures) {
         super(context, entityModelIn, shadowSizeIn);
-        this.addLayer(new WerewolfEntityFaceOverlayLayer(this));
+        this.addLayer(new WerewolfEntityFaceOverlayLayer(this, ModSkinAssets.EYES));
         this.textures = textures;
     }
 

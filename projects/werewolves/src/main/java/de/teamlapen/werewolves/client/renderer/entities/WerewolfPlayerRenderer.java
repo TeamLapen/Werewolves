@@ -4,7 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import de.teamlapen.werewolves.api.client.render.IWerewolfFormRenderer;
 import de.teamlapen.werewolves.api.client.render.WerewolfSkinAsset;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.appearance.WerewolfAppearance;
+import de.teamlapen.werewolves.api.entities.werewolf.appearance.WerewolfAppearances;
 import de.teamlapen.werewolves.client.model.WerewolfBaseModel;
+import de.teamlapen.werewolves.client.renderer.entities.layer.WerewolfFaceOverlayLayer;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -17,6 +20,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Renders a player in a non human like werewolf form
@@ -25,6 +29,8 @@ public abstract class WerewolfPlayerRenderer extends LivingEntityRenderer<Abstra
 
     private final Holder<WerewolfForm> form;
     private final WerewolfSkinAsset skin;
+    @Nullable
+    private WerewolfSkinAsset eyes;
 
     public WerewolfPlayerRenderer(EntityRendererProvider.Context context, WerewolfBaseModel model, float shadowRadius, Holder<WerewolfForm> form, WerewolfSkinAsset skin) {
         super(context, model, shadowRadius);
@@ -67,6 +73,25 @@ public abstract class WerewolfPlayerRenderer extends LivingEntityRenderer<Abstra
         return this.skin;
     }
 
+    /**
+     * Adds the {@link WerewolfFaceOverlayLayer} with the given eye textures. Only renderers whose model fits the eye textures should add it.
+     * Enables the {@link WerewolfAppearances#EYES} option for this renderer.
+     */
+    protected void addFaceOverlay(WerewolfSkinAsset eyes) {
+        this.eyes = eyes;
+        this.addLayer(new WerewolfFaceOverlayLayer(this, eyes));
+    }
+
+    @Override
+    public int getChoiceCount(WerewolfAppearance.Choice choice) {
+        if (choice == WerewolfAppearances.SKIN) {
+            return this.skin.getSkinCount();
+        } else if (choice == WerewolfAppearances.EYES) {
+            return this.eyes != null ? this.eyes.getSkinCount() : 0;
+        }
+        return 0;
+    }
+
     @Override
     public Identifier getTextureLocation(WerewolfRenderState state) {
         return state.texture;
@@ -78,7 +103,7 @@ public abstract class WerewolfPlayerRenderer extends LivingEntityRenderer<Abstra
         if (armPart == null) return false;
         this.model.resetPose();
         armPart.xRot = 0.0F;
-        Identifier texture = getTexture(WerewolfPlayer.get(player).getSkinType(this.form));
+        Identifier texture = getTexture(WerewolfPlayer.get(player).getAppearance(this.form, WerewolfAppearances.SKIN));
         submitNodeCollector.submitModelPart(armPart, poseStack, RenderTypes.entitySolid(texture), lightCoords, OverlayTexture.NO_OVERLAY, null);
         return true;
     }

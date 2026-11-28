@@ -28,6 +28,7 @@ public class ModSkinAssets implements ResourceManagerReloadListener {
     public static WerewolfSkinAsset BEAST;
     public static WerewolfSkinAsset SURVIVALIST;
     public static WerewolfSkinAsset HUMAN;
+    public static WerewolfSkinAsset EYES;
 
     /**
      * Registers the skin assets of all mods and the reload listener that loads their textures
@@ -38,6 +39,7 @@ public class ModSkinAssets implements ResourceManagerReloadListener {
             BEAST = registerEvent.register(WerewolfSkinAssets.BEAST);
             SURVIVALIST = registerEvent.register(WerewolfSkinAssets.SURVIVALIST);
             HUMAN = registerEvent.register(WerewolfSkinAssets.HUMAN);
+            EYES = registerEvent.register(WerewolfSkinAssets.EYES);
             ModLoader.postEvent(registerEvent);
         }
         event.addListener(WIdentifier.mod("skin_assets"), new ModSkinAssets());

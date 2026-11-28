@@ -3,6 +3,7 @@ package de.teamlapen.werewolves.api.entities.werewolf;
 import com.mojang.serialization.Codec;
 import de.teamlapen.werewolves.api.WReference;
 import de.teamlapen.werewolves.api.WerewolvesRegistries;
+import de.teamlapen.werewolves.api.entities.werewolf.appearance.WerewolfAppearance;
 import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.Pose;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -38,13 +40,15 @@ public class WerewolfForm {
     private final Map<Pose, EntityDimensions> sizeMap;
     private final float damageReduction;
     private final float leapModifier;
+    private final List<WerewolfAppearance<?>> appearances;
     private @Nullable String translationKey;
 
     /**
      * Whether a form is human like or transformed is defined by the {@link WerewolfFormTags#HUMAN_LIKE} and {@link WerewolfFormTags#TRANSFORMED} tags
      */
-    public WerewolfForm(@Nullable Map<Pose, EntityDimensions> sizeMap, float damageReduction, float leapModifier) {
+    public WerewolfForm(@Nullable Map<Pose, EntityDimensions> sizeMap, float damageReduction, float leapModifier, List<WerewolfAppearance<?>> appearances) {
         this.sizeMap = sizeMap == null ? new HashMap<>() : sizeMap;
+        this.appearances = List.copyOf(appearances);
         this.damageReduction = damageReduction;
         this.leapModifier = leapModifier;
     }
@@ -69,6 +73,17 @@ public class WerewolfForm {
 
     public Component getTextComponent() {
         return Component.translatable(getTranslationKey());
+    }
+
+    /**
+     * @return the appearance options that can be customized for this form. The renderer of the form is responsible to display them.
+     */
+    public List<WerewolfAppearance<?>> getAppearances() {
+        return this.appearances;
+    }
+
+    public boolean hasAppearance(WerewolfAppearance<?> appearance) {
+        return this.appearances.contains(appearance);
     }
 
     public float getLeapModifier() {

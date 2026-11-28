@@ -3,6 +3,7 @@ package de.teamlapen.werewolves.client.renderer.state;
 import de.teamlapen.werewolves.api.WIdentifier;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
+import de.teamlapen.werewolves.api.entities.werewolf.appearance.WerewolfAppearances;
 import de.teamlapen.werewolves.client.WerewolvesModClient;
 import de.teamlapen.werewolves.client.core.ModSkinAssets;
 import de.teamlapen.werewolves.client.gui.WerewolfPlayerAppearanceScreen;
@@ -64,7 +65,7 @@ public class WerewolvesRenderStates {
         Holder<WerewolfForm> form = getRenderForm(player);
         if (form.is(WerewolfForms.HUMAN.getKey())) {
             if (ModSkinAssets.HUMAN.getSkinCount() > 0) {
-                state.setRenderData(HUMAN_FORM_TEXTURE, ModSkinAssets.HUMAN.getTexture(WerewolfPlayer.get(player).getSkinType(WerewolfForms.HUMAN)));
+                state.setRenderData(HUMAN_FORM_TEXTURE, ModSkinAssets.HUMAN.getTexture(WerewolfPlayer.get(player).getAppearance(WerewolfForms.HUMAN, WerewolfAppearances.SKIN)));
             }
         } else if (WerewolvesModClient.services().playerRenderer() != null) {
             state.setRenderData(WEREWOLF_PLAYER, WerewolvesModClient.services().playerRenderer().extract(player, form, state.partialTick));

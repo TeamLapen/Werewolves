@@ -9,15 +9,14 @@ import de.teamlapen.werewolves.client.model.WerewolfBeastModel;
 import de.teamlapen.werewolves.client.renderer.entities.WerewolfPlayerRenderer;
 import de.teamlapen.werewolves.client.renderer.entities.WerewolfRenderState;
 import de.teamlapen.werewolves.client.renderer.entities.layer.BeastItemInHandLayer;
-import de.teamlapen.werewolves.client.renderer.entities.layer.WerewolfFaceOverlayLayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.Mth;
 
 public class WerewolfPlayerBeastRenderer extends WerewolfPlayerRenderer {
 
-    public WerewolfPlayerBeastRenderer(EntityRendererProvider.Context context, WerewolfSkinAsset skin) {
+    public WerewolfPlayerBeastRenderer(EntityRendererProvider.Context context, WerewolfSkinAsset skin, WerewolfSkinAsset eyes) {
         super(context, new WerewolfBeastModel(context.bakeLayer(ModModelRender.WEREWOLF_BEAST)), 1F, WerewolfForms.BEAST, skin);
-        this.addLayer(new WerewolfFaceOverlayLayer(this));
+        this.addFaceOverlay(eyes);
         this.addLayer(new BeastItemInHandLayer(this));
     }
 
