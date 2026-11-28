@@ -10,4 +10,8 @@ public class WerewolfSkinAssets {
     public static final Identifier BEAST = WIdentifier.mod("beast");
     public static final Identifier SURVIVALIST = WIdentifier.mod("survivalist");
     public static final Identifier HUMAN = WIdentifier.mod("human");
+    /**
+     * Eye overlays of the werewolf face
+     */
+    public static final Identifier EYES = WIdentifier.mod("eye");
 }

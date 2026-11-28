@@ -4,15 +4,14 @@ import de.teamlapen.faction.client.gui.screens.AppearanceScreen;
 import de.teamlapen.faction.client.gui.screens.ILastScreenProvider;
 import de.teamlapen.gui.components.DropdownWidget;
 import de.teamlapen.werewolves.WerewolvesMod;
-import de.teamlapen.werewolves.api.client.render.WerewolfSkinAsset;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
+import de.teamlapen.werewolves.api.entities.werewolf.appearance.WerewolfAppearance;
 import de.teamlapen.werewolves.client.WerewolvesModClient;
 import de.teamlapen.werewolves.client.core.ModPlayerRenderer;
 import de.teamlapen.werewolves.common.core.ModSkills;
 import de.teamlapen.werewolves.common.network.ServerboundWerewolfAppearancePacket;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
-import de.teamlapen.werewolves.util.REFERENCE;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -21,12 +20,15 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.stream.IntStream;
 
 public class WerewolfPlayerAppearanceScreen extends AppearanceScreen<Player> {
@@ -38,9 +40,10 @@ public class WerewolfPlayerAppearanceScreen extends AppearanceScreen<Player> {
     private final ILastScreenProvider backScreen;
 
     private final Holder<WerewolfForm> activeForm;
-    private int skinType;
-    private int eyeType;
-    private boolean glowingEyes;
+    /**
+     * Selected values of the appearance options of the active form
+     */
+    private final Map<WerewolfAppearance<?>, Object> selected = new LinkedHashMap<>();
 
     private boolean renderForm;
 
@@ -63,14 +66,22 @@ public class WerewolfPlayerAppearanceScreen extends AppearanceScreen<Player> {
     }
 
     private void updateServer() {
-        WerewolvesMod.proxy.sendToServer(new ServerboundWerewolfAppearancePacket(this.entity.getId(), "", this.activeForm, this.eyeType, this.skinType, this.glowingEyes ? 1 : 0));
+        DataComponentPatch.Builder patch = DataComponentPatch.builder();
+        this.selected.forEach((appearance, value) -> addToPatch(patch, appearance, value));
+        WerewolvesMod.proxy.sendToServer(new ServerboundWerewolfAppearancePacket(this.entity.getId(), this.activeForm, patch.build()));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> void addToPatch(DataComponentPatch.Builder patch, WerewolfAppearance<T> appearance, Object value) {
+        patch.set(appearance.type(), (T) value);
     }
 
     @Override
     protected void init() {
-        this.skinType = this.werewolf.getSkinType(this.activeForm);
-        this.eyeType = this.werewolf.getEyeType(this.activeForm);
-        this.glowingEyes = this.werewolf.hasGlowingEyes(this.activeForm);
+        this.selected.clear();
+        for (WerewolfAppearance<?> appearance : this.activeForm.value().getAppearances()) {
+            this.selected.put(appearance, this.werewolf.getAppearance(this.activeForm, appearance));
+        }
         super.init();
     }
 
@@ -96,46 +107,57 @@ public class WerewolfPlayerAppearanceScreen extends AppearanceScreen<Player> {
             survival.setTooltip(notUnlocked);
         }
 
-        int skinCount = getSkinCount();
-        if (skinCount > 0) {
-            vertical.addChild(DropdownWidget.simple(0, 0)
-                    .width(99)
-                    .itemHeight(20)
-                    .maxVisibleItems(5)
-                    .initialSelection(Math.floorMod(this.skinType, skinCount))
-                    .onSelect(this::skin)
-                    .onHover(this::hoverSkin)
-                    .simpleItems(IntStream.range(0, skinCount).mapToObj(type -> (Component) Component.translatable("text.werewolves.appearance.skin").append(" " + (type + 1))).toList())
-                    .build());
-        }
-
-        if (!this.activeForm.is(WerewolfForms.HUMAN.getKey())) {
-            vertical.addChild(DropdownWidget.simple(0, 0)
-                    .width(99)
-                    .itemHeight(20)
-                    .maxVisibleItems(5)
-                    .initialSelection(this.eyeType)
-                    .onSelect(this::eye)
-                    .onHover(this::hoverEye)
-                    .simpleItems(IntStream.range(0, REFERENCE.EYE_TYPE_COUNT).mapToObj(type -> (Component) Component.translatable("text.werewolves.appearance.eye").append(" " + (type + 1))).toList())
-                    .build());
-
-            vertical.addChild(Checkbox.builder(Component.translatable("gui.werewolves.appearance.glowing_eyes"), this.font).selected(this.glowingEyes).onValueChange((button, selected) -> {
-                this.glowingEyes = selected;
-                this.werewolf.setGlowingEyes(this.activeForm, selected);
-            }).build());
+        for (WerewolfAppearance<?> appearance : this.activeForm.value().getAppearances()) {
+            switch (appearance) {
+                case WerewolfAppearance.Choice choice -> addChoice(vertical, choice);
+                case WerewolfAppearance.Toggle toggle -> addToggle(vertical, toggle);
+            }
         }
 
         return vertical;
     }
 
     /**
-     * @return the number of skins available for the active form, defined by its skin asset
+     * Adds a dropdown for the choice. The number of variants is defined by the renderer of the form. Choices without variants are not shown.
      */
-    private int getSkinCount() {
+    private void addChoice(LinearLayout layout, WerewolfAppearance.Choice choice) {
         ModPlayerRenderer renderer = WerewolvesModClient.services().playerRenderer();
-        WerewolfSkinAsset asset = renderer != null ? renderer.getSkinAsset(this.activeForm) : null;
-        return asset != null ? asset.getSkinCount() : 0;
+        int count = renderer != null ? renderer.getChoiceCount(this.activeForm, choice) : 0;
+        if (count <= 0) return;
+        int current = (Integer) this.selected.get(choice);
+        layout.addChild(DropdownWidget.simple(0, 0)
+                .width(99)
+                .itemHeight(20)
+                .maxVisibleItems(5)
+                .initialSelection(Math.floorMod(current, count))
+                .onSelect(value -> select(choice, value))
+                .onHover((value, hovered) -> preview(choice, value, hovered))
+                .simpleItems(IntStream.range(0, count).mapToObj(type -> (Component) choice.getName().append(" " + (type + 1))).toList())
+                .build());
+    }
+
+    private void addToggle(LinearLayout layout, WerewolfAppearance.Toggle toggle) {
+        layout.addChild(Checkbox.builder(toggle.getName(), this.font).selected((Boolean) this.selected.get(toggle)).onValueChange((button, value) -> select(toggle, value)).build());
+    }
+
+    /**
+     * Selects the value and shows it on the client until the changes are sent to the server
+     */
+    private <T> void select(WerewolfAppearance<T> appearance, T value) {
+        this.selected.put(appearance, value);
+        this.werewolf.setAppearance(this.activeForm, appearance, value);
+    }
+
+    /**
+     * Previews the hovered value. Restores the selected value when the value is no longer hovered
+     */
+    private <T> void preview(WerewolfAppearance<T> appearance, T value, boolean hovered) {
+        if (hovered) {
+            this.werewolf.setAppearance(this.activeForm, appearance, value);
+        } else if (value.equals(this.werewolf.getAppearance(this.activeForm, appearance))) {
+            //noinspection unchecked
+            this.werewolf.setAppearance(this.activeForm, appearance, (T) this.selected.get(appearance));
+        }
     }
 
     /**
@@ -162,35 +184,5 @@ public class WerewolfPlayerAppearanceScreen extends AppearanceScreen<Player> {
 
     public Holder<WerewolfForm> getActiveForm() {
         return this.activeForm;
-    }
-
-    private void eye(int eyeType) {
-        this.eyeType = eyeType;
-        this.werewolf.setEyeType(this.activeForm, eyeType);
-    }
-
-    private void skin(int skinType) {
-        this.skinType = skinType;
-        this.werewolf.setSkinType(this.activeForm, skinType);
-    }
-
-    private void hoverEye(int eyeType, boolean hovered) {
-        if (hovered) {
-            this.werewolf.setEyeType(this.activeForm, eyeType);
-        } else {
-            if (this.werewolf.getEyeType(this.activeForm) == eyeType) {
-                this.werewolf.setEyeType(this.activeForm, this.eyeType);
-            }
-        }
-    }
-
-    private void hoverSkin(int skinType, boolean hovered) {
-        if (hovered) {
-            this.werewolf.setSkinType(this.activeForm, skinType);
-        } else {
-            if (this.werewolf.getSkinType(this.activeForm) == skinType) {
-                this.werewolf.setSkinType(this.activeForm, this.skinType);
-            }
-        }
     }
 }

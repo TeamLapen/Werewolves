@@ -1,6 +1,8 @@
 package de.teamlapen.werewolves.api.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import de.teamlapen.werewolves.api.entities.werewolf.appearance.WerewolfAppearance;
+import de.teamlapen.werewolves.api.entities.werewolf.appearance.WerewolfAppearances;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -38,6 +40,14 @@ public interface IWerewolfFormRenderer<S extends LivingEntityRenderState> {
      * @return the skin asset used by this renderer. Defines the skins that can be selected for the form
      */
     WerewolfSkinAsset getSkinAsset();
+
+    /**
+     * @return the number of variants this renderer can display for the given choice option, e.g. the number of skins for {@link WerewolfAppearances#SKIN}.
+     * Return 0 for options that are not supported by this renderer, they are then not shown in the appearance screen.
+     */
+    default int getChoiceCount(WerewolfAppearance.Choice choice) {
+        return choice == WerewolfAppearances.SKIN ? getSkinAsset().getSkinCount() : 0;
+    }
 
     @FunctionalInterface
     interface Factory {

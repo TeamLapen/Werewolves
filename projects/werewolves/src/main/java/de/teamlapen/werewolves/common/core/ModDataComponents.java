@@ -15,6 +15,10 @@ public class ModDataComponents {
     public static final DeferredRegister.DataComponents DATA_COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, REFERENCE.MODID);
 
 
+    /**
+     * Skin of werewolf player forms, see {@link de.teamlapen.werewolves.api.entities.werewolf.appearance.WerewolfAppearances#SKIN}
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> WEREWOLF_SKIN = DATA_COMPONENTS.registerComponentType("werewolf_skin", builder -> builder.networkSynchronized(ByteBufCodecs.VAR_INT).persistent(Codec.INT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> MINION_EYES = DATA_COMPONENTS.registerComponentType("werewolf_eyes", builder -> builder.networkSynchronized(ByteBufCodecs.VAR_INT).persistent(Codec.INT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Holder<WerewolfForm>>> WEREWOLF_FORM = DATA_COMPONENTS.registerComponentType("werewolf_type", builder -> builder.networkSynchronized(WerewolfForm.STREAM_CODEC).persistent(WerewolfForm.CODEC));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> GLOWING_EYES = DATA_COMPONENTS.registerComponentType("glowing_eyes", builder -> builder.networkSynchronized(ByteBufCodecs.BOOL).persistent(Codec.BOOL));

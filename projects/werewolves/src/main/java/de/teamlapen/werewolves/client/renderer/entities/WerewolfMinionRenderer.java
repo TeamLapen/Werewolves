@@ -2,8 +2,8 @@ package de.teamlapen.werewolves.client.renderer.entities;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.client.renderer.entities.layer.WerewolfFaceOverlayLayer;
 import de.teamlapen.werewolves.common.world.entities.minion.WerewolfMinionEntity;
-import de.teamlapen.werewolves.util.REFERENCE;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.Holder;
 
@@ -25,6 +25,6 @@ public class WerewolfMinionRenderer extends BaseWerewolfRenderer<WerewolfMinionE
     }
 
     public int getEyeTextureCount(Holder<WerewolfForm> form) {
-        return REFERENCE.EYE_TYPE_COUNT;
+        return this.getWrapper(form).layers().stream().filter(WerewolfFaceOverlayLayer.class::isInstance).map(WerewolfFaceOverlayLayer.class::cast).findFirst().map(layer -> layer.getEyes().getSkinCount()).orElse(0);
     }
 }

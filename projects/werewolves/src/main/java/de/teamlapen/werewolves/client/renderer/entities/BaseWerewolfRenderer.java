@@ -43,19 +43,18 @@ public abstract class BaseWerewolfRenderer<T extends LivingEntity & IWerewolf> e
                 .build());
         this.models.put(WerewolfForms.BEAST, new WerewolfModelWrapper.Builder()
                 .model(new WerewolfBeastModel(context.bakeLayer(ModModelRender.WEREWOLF_BEAST)))
-                .layers(Collections.singleton(new WerewolfFaceOverlayLayer(this)))
+                .layers(Collections.singleton(new WerewolfFaceOverlayLayer(this, ModSkinAssets.EYES)))
                 .skin(ModSkinAssets.BEAST)
                 .shadow(2.6f * size)
                 .build());
         this.models.put(WerewolfForms.SURVIVALIST, new WerewolfModelWrapper.Builder()
                 .model(new WerewolfSurvivalistModel(context.bakeLayer(ModModelRender.WEREWOLF_SURVIVALIST)))
-                .layers(Collections.singleton(new WerewolfFaceOverlayLayer(this)))
+                .layers(Collections.singleton(new WerewolfFaceOverlayLayer(this, ModSkinAssets.EYES)))
                 .skin(ModSkinAssets.SURVIVALIST)
                 .shadow(size)
                 .build());
         this.models.put(WerewolfForms.BEAST4L, new WerewolfModelWrapper.Builder()
                 .model(new Werewolf4LModel(context.bakeLayer(ModModelRender.WEREWOLF_4L)))
-                .layers(Collections.singleton(new WerewolfFaceOverlayLayer(this)))
                 .skin(ModSkinAssets.BEAST)
                 .shadow(2.6f * size)
                 .build());
