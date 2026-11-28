@@ -1,7 +1,7 @@
 package de.teamlapen.werewolves.data.provider;
 
-import de.teamlapen.faction.api.factions.IFaction;
 import de.teamlapen.faction.api.FactionRegistries;
+import de.teamlapen.faction.api.factions.IFaction;
 import de.teamlapen.faction.api.factions.refinements.IRefinementSet;
 import de.teamlapen.faction.api.factions.skills.ISkillTree;
 import de.teamlapen.faction.api.factions.tasks.Task;
@@ -10,11 +10,14 @@ import de.teamlapen.faction.api.tags.FactionSkillTreeTags;
 import de.teamlapen.faction.common.tags.FactionEffectTags;
 import de.teamlapen.faction.common.tags.FactionPoiTypeTags;
 import de.teamlapen.faction.common.tags.FactionProfessionTags;
+import de.teamlapen.werewolves.api.WerewolvesRegistries;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfFormTags;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.common.core.*;
 import de.teamlapen.werewolves.common.tags.*;
 import de.teamlapen.werewolves.util.REFERENCE;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.DataGenerator;
@@ -35,7 +38,6 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagCopyingItemTagProvider;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
-import org.objectweb.asm.tree.ModuleExportNode;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -57,6 +59,7 @@ public class ModTagsProvider {
         gen.addProvider(true, new ModFactionTagProvider(output, future));
         gen.addProvider(true, new ModEffectTagsProvider(output, future));
         gen.addProvider(true, new ModDataComponentTagsProvider(output, future));
+        gen.addProvider(true, new ModWerewolfFormTagsProvider(output, future));
     }
 
     private static class ModBlockTagsProvider extends BlockTagsProvider {
@@ -390,6 +393,19 @@ public class ModTagsProvider {
                     .addTag(EntityTypeTags.SKELETONS);
             this.tag(ModEntityTypeTags.WEREWOLF_VILLAGE_GUARDS)
                     .add(ModEntities.WEREWOLF_SURVIVALIST.get(), ModEntities.WEREWOLF_BEAST.get());
+        }
+    }
+
+    private static class ModWerewolfFormTagsProvider extends KeyTagProvider<WerewolfForm> {
+
+        public ModWerewolfFormTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
+            super(output, WerewolvesRegistries.Keys.WEREWOLF_FORM, provider, REFERENCE.MODID);
+        }
+
+        @Override
+        protected void addTags(HolderLookup.Provider provider) {
+            tag(WerewolfFormTags.HUMAN_LIKE).add(WerewolfForms.NONE.getKey(), WerewolfForms.HUMAN.getKey());
+            tag(WerewolfFormTags.TRANSFORMED).add(WerewolfForms.HUMAN.getKey(), WerewolfForms.BEAST.getKey(), WerewolfForms.BEAST4L.getKey(), WerewolfForms.SURVIVALIST.getKey());
         }
     }
 

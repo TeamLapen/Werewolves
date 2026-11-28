@@ -1,8 +1,6 @@
 package de.teamlapen.werewolves.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import de.teamlapen.werewolves.api.WIdentifier;
-import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.client.renderer.entities.WerewolfRenderState;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -10,14 +8,12 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.List;
 
 /**
  * WerewolfSurvivalistModel - Rebel
@@ -73,7 +69,6 @@ public class WerewolfSurvivalistModel extends WerewolfBaseModel {
     public final ModelPart jawTeeth;
     public final ModelPart neck;
     public final ModelPart joint;
-
 
     public WerewolfSurvivalistModel(ModelPart part) {
         super(part);
@@ -160,10 +155,6 @@ public class WerewolfSurvivalistModel extends WerewolfBaseModel {
     public ModelPart getRightArmModel() {
         return this.armRight;
     }
-
-
-
-
 
     @SuppressWarnings("DuplicatedCode")
     @Override
@@ -254,19 +245,5 @@ public class WerewolfSurvivalistModel extends WerewolfBaseModel {
             head.xRot += f;
         }
     }
-
-    @Nonnull
-    public static List<Identifier> getSurvivalTextures() {
-        List<Identifier> locs = getTextures("textures/entity/werewolf/survivalist");
-        if (locs.size() < WerewolfForms.SURVIVALIST.value().getSkinTypes()) {
-            for (int i = locs.size(); i < WerewolfForms.SURVIVALIST.value().getSkinTypes(); i++) {
-                Identifier s = WIdentifier.mod("textures/entity/werewolf/survivalist/survivalist_" + i + ".png");
-                locs.add(s);
-            }
-        }
-        return locs;
-    }
-
-
 
 }

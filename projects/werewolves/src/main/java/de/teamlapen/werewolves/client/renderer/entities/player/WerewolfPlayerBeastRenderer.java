@@ -2,6 +2,7 @@ package de.teamlapen.werewolves.client.renderer.entities.player;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import de.teamlapen.werewolves.api.client.render.WerewolfSkinAsset;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.client.core.ModModelRender;
 import de.teamlapen.werewolves.client.model.WerewolfBeastModel;
@@ -14,8 +15,8 @@ import net.minecraft.util.Mth;
 
 public class WerewolfPlayerBeastRenderer extends WerewolfPlayerRenderer {
 
-    public WerewolfPlayerBeastRenderer(EntityRendererProvider.Context context) {
-        super(context, new WerewolfBeastModel(context.bakeLayer(ModModelRender.WEREWOLF_BEAST)), 1F, WerewolfForms.BEAST, WerewolfBeastModel.getBeastTextures());
+    public WerewolfPlayerBeastRenderer(EntityRendererProvider.Context context, WerewolfSkinAsset skin) {
+        super(context, new WerewolfBeastModel(context.bakeLayer(ModModelRender.WEREWOLF_BEAST)), 1F, WerewolfForms.BEAST, skin);
         this.addLayer(new WerewolfFaceOverlayLayer(this));
         this.addLayer(new BeastItemInHandLayer(this));
     }

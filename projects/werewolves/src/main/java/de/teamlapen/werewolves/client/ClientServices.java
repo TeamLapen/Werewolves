@@ -30,6 +30,7 @@ public class ClientServices extends Services {
         bus.addListener(ModBlocksRenderer::registerBlockEntityRenderers);
         bus.addListener(ModScreens::registerScreens);
         bus.addListener(ModScreens::registerScreenOverlays);
+        bus.addListener(ModSkinAssets::registerReloadListener);
         bus.addListener(renderHandler::registerReloadListeners);
         bus.addListener(this::onAddLayers);
         bus.addListener(WerewolvesRenderStates::addRenderStateModifier);
@@ -62,7 +63,6 @@ public class ClientServices extends Services {
     @SubscribeEvent
     public void onAddLayers(EntityRenderersEvent.AddLayers event) {
         this.modPlayerRenderer = new ModPlayerRenderer(event.getContext());
-        WerewolvesRenderStates.clearCaches();
         for (PlayerModelType skin : event.getSkins()) {
             AvatarRenderer<AbstractClientPlayer> renderer = event.getPlayerRenderer(skin);
             if (renderer != null) {

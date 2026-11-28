@@ -36,34 +36,17 @@ public class WerewolfForm {
     }
 
     private final Map<Pose, EntityDimensions> sizeMap;
-    private final boolean humanLike;
-    private final boolean transformed;
-    private final int skinTypes;
     private final float damageReduction;
-    private final boolean hasArms;
     private final float leapModifier;
     private @Nullable String translationKey;
 
-    public WerewolfForm(@Nullable Map<Pose, EntityDimensions> sizeMap, boolean humanLike, boolean transformed, int skinTypes, float damageReduction, boolean hasArms, float leapModifier) {
+    /**
+     * Whether a form is human like or transformed is defined by the {@link WerewolfFormTags#HUMAN_LIKE} and {@link WerewolfFormTags#TRANSFORMED} tags
+     */
+    public WerewolfForm(@Nullable Map<Pose, EntityDimensions> sizeMap, float damageReduction, float leapModifier) {
         this.sizeMap = sizeMap == null ? new HashMap<>() : sizeMap;
-        this.humanLike = humanLike;
-        this.transformed = transformed;
-        this.skinTypes = skinTypes;
         this.damageReduction = damageReduction;
-        this.hasArms = hasArms;
         this.leapModifier = leapModifier;
-    }
-
-    public boolean isHumanLike() {
-        return humanLike;
-    }
-
-    public boolean isTransformed() {
-        return transformed;
-    }
-
-    public boolean hasArms() {
-        return hasArms;
     }
 
     /**
@@ -86,10 +69,6 @@ public class WerewolfForm {
 
     public Component getTextComponent() {
         return Component.translatable(getTranslationKey());
-    }
-
-    public int getSkinTypes() {
-        return skinTypes;
     }
 
     public float getLeapModifier() {

@@ -34,6 +34,11 @@ public interface IWerewolfFormRenderer<S extends LivingEntityRenderState> {
      */
     boolean renderHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, AbstractClientPlayer player, HumanoidArm arm);
 
+    /**
+     * @return the skin asset used by this renderer. Defines the skins that can be selected for the form
+     */
+    WerewolfSkinAsset getSkinAsset();
+
     @FunctionalInterface
     interface Factory {
         IWerewolfFormRenderer<?> create(EntityRendererProvider.Context context);

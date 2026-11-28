@@ -4,14 +4,12 @@ import de.teamlapen.werewolves.client.renderer.entities.WerewolfRenderState;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.List;
 
 /**
  * Model made by Rebel
@@ -216,8 +214,6 @@ public class Werewolf4LModel extends WerewolfBaseModel {
         return pSide == HumanoidArm.LEFT ? this.armRight : this.armLeft;
     }
 
-
-
     /**
      * This is a helper function from Tabula to set the rotation of model parts
      */
@@ -251,10 +247,4 @@ public class Werewolf4LModel extends WerewolfBaseModel {
         return this.armRight;
     }
 
-
-
-    @Nonnull
-    public static List<Identifier> get4LTextures() {
-        return WerewolfBeastModel.getBeastTextures();
-    }
 }

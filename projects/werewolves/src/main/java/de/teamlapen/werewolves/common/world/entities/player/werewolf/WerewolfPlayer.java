@@ -19,6 +19,7 @@ import de.teamlapen.werewolves.api.WIdentifier;
 import de.teamlapen.werewolves.api.WReference;
 import de.teamlapen.werewolves.api.entities.player.IWerewolfPlayer;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfFormTags;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.api.items.IWerewolfArmor;
 import de.teamlapen.werewolves.common.config.ModConfig;
@@ -120,7 +121,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
         var previousForm = this.form;
         this.form = form;
         this.player.refreshDimensions();
-        if (!this.form.value().isHumanLike()) {
+        if (!this.form.is(WerewolfFormTags.HUMAN_LIKE)) {
             ((PlayerAccessor) this.player).invoke_removeEntitiesOnShoulder();
         }
         if (!this.player.level().isClientSide()) {
@@ -148,7 +149,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
         } else if (stack.getItem() instanceof IWerewolfArmor armor) {
             return armor.canWear(this, form);
         } else {
-            return form.value().isHumanLike() && (!form.value().isTransformed() || this.getSkillHandler().isSkillEnabled(ModSkills.WEAR_ARMOR));
+            return form.is(WerewolfFormTags.HUMAN_LIKE) && (!form.is(WerewolfFormTags.TRANSFORMED) || this.getSkillHandler().isSkillEnabled(ModSkills.WEAR_ARMOR));
         }
     }
 
@@ -195,7 +196,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
                 }
 
                 MobEffectInstance effect = this.player.getEffect(MobEffects.NIGHT_VISION);
-                if (this.getForm().value().isTransformed() && this.specialAttributes.night_vision) {
+                if (this.getForm().is(WerewolfFormTags.TRANSFORMED) && this.specialAttributes.night_vision) {
                     if (effect == null || !effect.factions$hasProperty(WReference.PERMANENT_INVISIBLE_MOB_EFFECT)) {
                         if (effect != null) {
                             player.removeEffectNoUpdate(effect.getEffect());
@@ -220,7 +221,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
                 }
 
                 MobEffectInstance effect = this.player.getEffect(MobEffects.NIGHT_VISION);
-                if (this.getForm().value().isTransformed() && this.specialAttributes.night_vision && !(effect instanceof WerewolfNightVisionEffectInstance)) {
+                if (this.getForm().is(WerewolfFormTags.TRANSFORMED) && this.specialAttributes.night_vision && !(effect instanceof WerewolfNightVisionEffectInstance)) {
                     player.removeEffectNoUpdate(MobEffects.NIGHT_VISION);
                     player.addEffect(new WerewolfNightVisionEffectInstance());
                 }
@@ -294,7 +295,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
     }
 
     public boolean canBite() {
-        return this.form.value().isTransformed() && !this.player.isSpectator() && this.getLevel() > 0 && this.specialAttributes.biteTicks <= 0 && (!(player instanceof ServerPlayer) || PermissionAPI.getPermission((ServerPlayer) this.asEntity(), Permissions.BITE));
+        return this.form.is(WerewolfFormTags.TRANSFORMED) && !this.player.isSpectator() && this.getLevel() > 0 && this.specialAttributes.biteTicks <= 0 && (!(player instanceof ServerPlayer) || PermissionAPI.getPermission((ServerPlayer) this.asEntity(), Permissions.BITE));
     }
 
     public boolean bite(int entityId) {
@@ -307,7 +308,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
 
     private boolean bite(LivingEntity entity) {
         if (this.specialAttributes.biteTicks > 0) return false;
-        if (!this.form.value().isTransformed()) return false;
+        if (!this.form.is(WerewolfFormTags.TRANSFORMED)) return false;
         if (!canBite()) return false;
         if (!canBiteEntity(entity)) return false;
         if (!(asEntity().level() instanceof ServerLevel serverLevel)) return false;
@@ -318,7 +319,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
             this.asEntity().playSound(ModSounds.ENTITY_WEREWOLF_BITE.get(), 1.0F, 1.0F);
             this.eatEntity(entity);
             this.specialAttributes.biteTicks = ModConfig.balance().PLAYER.bite_cooldown.get();
-            if (!getForm().value().isHumanLike()) {
+            if (!getForm().is(WerewolfFormTags.HUMAN_LIKE)) {
                 if (this.skillHandler.isSkillEnabled(ModSkills.STUN_BITE)) {
                     int duration = ModConfig.balance().SKILLS.stun_bite_duration.get();
                     if (refinements.isRefinementEquipped(ModRefinements.STUN_BITE)) {
@@ -417,7 +418,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
 
     @Override
     public boolean isDisguised() {
-        return !this.getForm().value().isTransformed();
+        return !this.getForm().is(WerewolfFormTags.TRANSFORMED);
     }
 
     @Nullable
@@ -472,7 +473,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
 
     public void checkToolDamage(ItemStack from, ItemStack itemInHand, boolean forceCalculation) {
         AttributeInstance attribute = player.getAttribute(Attributes.ATTACK_DAMAGE);
-        if (this.getLevel() > 0 && this.form.value().isTransformed() && itemInHand.isEmpty()) {
+        if (this.getLevel() > 0 && this.form.is(WerewolfFormTags.TRANSFORMED) && itemInHand.isEmpty()) {
             if (!from.isEmpty() || forceCalculation) {
                 float damage = ModConfig.balance().PLAYER.werewolf_claw_damage.get().floatValue();
                 if (specialAttributes.diggerTier != null) {

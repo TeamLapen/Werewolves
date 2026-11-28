@@ -2,6 +2,7 @@ package de.teamlapen.werewolves.client.renderer.entities;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.teamlapen.werewolves.api.client.render.IWerewolfFormRenderer;
+import de.teamlapen.werewolves.api.client.render.WerewolfSkinAsset;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
 import de.teamlapen.werewolves.client.model.WerewolfBaseModel;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
@@ -17,20 +18,18 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
 
-import java.util.List;
-
 /**
  * Renders a player in a non human like werewolf form
  */
 public abstract class WerewolfPlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, WerewolfRenderState, WerewolfBaseModel> implements IWerewolfFormRenderer<WerewolfRenderState> {
 
     private final Holder<WerewolfForm> form;
-    private final List<Identifier> textures;
+    private final WerewolfSkinAsset skin;
 
-    public WerewolfPlayerRenderer(EntityRendererProvider.Context context, WerewolfBaseModel model, float shadowRadius, Holder<WerewolfForm> form, List<Identifier> textures) {
+    public WerewolfPlayerRenderer(EntityRendererProvider.Context context, WerewolfBaseModel model, float shadowRadius, Holder<WerewolfForm> form, WerewolfSkinAsset skin) {
         super(context, model, shadowRadius);
         this.form = form;
-        this.textures = textures;
+        this.skin = skin;
     }
 
     public Holder<WerewolfForm> getForm() {
@@ -60,7 +59,12 @@ public abstract class WerewolfPlayerRenderer extends LivingEntityRenderer<Abstra
     }
 
     protected Identifier getTexture(int skinType) {
-        return this.textures.get(Math.max(0, skinType) % this.textures.size());
+        return this.skin.getTexture(skinType);
+    }
+
+    @Override
+    public WerewolfSkinAsset getSkinAsset() {
+        return this.skin;
     }
 
     @Override

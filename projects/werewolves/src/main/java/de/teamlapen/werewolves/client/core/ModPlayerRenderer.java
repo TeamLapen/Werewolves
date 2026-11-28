@@ -2,6 +2,7 @@ package de.teamlapen.werewolves.client.core;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.teamlapen.werewolves.api.client.render.IWerewolfFormRenderer;
+import de.teamlapen.werewolves.api.client.render.WerewolfSkinAsset;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.api.event.RegisterWerewolfFormRenderersEvent;
@@ -33,9 +34,9 @@ public class ModPlayerRenderer {
 
     public ModPlayerRenderer(EntityRendererProvider.Context context) {
         Map<ResourceKey<WerewolfForm>, IWerewolfFormRenderer.Factory> factories = new HashMap<>();
-        factories.put(WerewolfForms.BEAST.getKey(), WerewolfPlayerBeastRenderer::new);
-        factories.put(WerewolfForms.SURVIVALIST.getKey(), WerewolfPlayerSurvivalistRenderer::new);
-        ModLoader.postEvent(new RegisterWerewolfFormRenderersEvent(factories, context));
+        factories.put(WerewolfForms.BEAST.getKey(), ctx -> new WerewolfPlayerBeastRenderer(ctx, ModSkinAssets.BEAST));
+        factories.put(WerewolfForms.SURVIVALIST.getKey(), ctx -> new WerewolfPlayerSurvivalistRenderer(ctx, ModSkinAssets.SURVIVALIST));
+        ModLoader.postEvent(new RegisterWerewolfFormRenderersEvent(factories, context, ModSkinAssets::get));
         factories.forEach((form, factory) -> this.renderers.put(form, factory.create(context)));
     }
 
@@ -43,6 +44,18 @@ public class ModPlayerRenderer {
     public IWerewolfFormRenderer<?> getRenderer(Holder<WerewolfForm> form) {
         ResourceKey<WerewolfForm> key = form.getKey();
         return key != null ? this.renderers.get(key) : null;
+    }
+
+    /**
+     * @return the skin asset used for the given form. The human form uses the ears and claws asset, other forms the asset of their renderer
+     */
+    @Nullable
+    public WerewolfSkinAsset getSkinAsset(Holder<WerewolfForm> form) {
+        if (form.is(WerewolfForms.HUMAN.getKey())) {
+            return ModSkinAssets.HUMAN;
+        }
+        IWerewolfFormRenderer<?> renderer = getRenderer(form);
+        return renderer != null ? renderer.getSkinAsset() : null;
     }
 
     /**

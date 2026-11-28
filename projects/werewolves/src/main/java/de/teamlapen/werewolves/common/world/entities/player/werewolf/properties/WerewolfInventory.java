@@ -5,6 +5,7 @@ import de.teamlapen.sync.PropertyParentSync;
 import de.teamlapen.werewolves.api.WIdentifier;
 import de.teamlapen.werewolves.api.WerewolvesRegistries;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfFormTags;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.common.core.ModSkills;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
@@ -56,9 +57,9 @@ public class WerewolfInventory extends PropertyParentSync {
         List<ItemStack> itemStacks = getInventory(to);
         if (werewolf.getSkillHandler().isSkillEnabled(ModSkills.WEAR_ARMOR) && itemStacks.stream().allMatch(ItemStack::isEmpty)) {
             Holder<WerewolfForm> source = null;
-            if (!to.is(WerewolfForms.NONE.getKey()) && to.value().isHumanLike()) {
+            if (!to.is(WerewolfForms.NONE.getKey()) && to.is(WerewolfFormTags.HUMAN_LIKE)) {
                 source = WerewolfForms.NONE;
-            } else if (to.is(WerewolfForms.NONE.getKey()) && from.value().isHumanLike()) {
+            } else if (to.is(WerewolfForms.NONE.getKey()) && from.is(WerewolfFormTags.HUMAN_LIKE)) {
                 source = from;
             }
             if (source != null && werewolf.canWearArmor(to, getInventory(source))) {

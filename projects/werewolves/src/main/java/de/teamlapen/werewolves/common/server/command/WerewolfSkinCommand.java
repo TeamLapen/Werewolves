@@ -16,17 +16,17 @@ public class WerewolfSkinCommand extends BasicCommand {
     public static ArgumentBuilder<CommandSourceStack, ?> register() {
         return Commands.literal("skin")
                 .then(Commands.literal("beast")
-                        .then(Commands.argument("type", IntegerArgumentType.integer(0, WerewolfForms.BEAST.value().getSkinTypes() - 1))
+                        .then(Commands.argument("type", IntegerArgumentType.integer(0))
                                 .executes(context -> {
                                     return setSkin(context, context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "type"), WerewolfForms.BEAST);
                                 })))
                 .then(Commands.literal("survival")
-                        .then(Commands.argument("type", IntegerArgumentType.integer(0, WerewolfForms.SURVIVALIST.value().getSkinTypes() - 1))
+                        .then(Commands.argument("type", IntegerArgumentType.integer(0))
                                 .executes(context -> {
                                     return setSkin(context, context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "type"), WerewolfForms.SURVIVALIST);
                                 })))
                 .then(Commands.literal("human")
-                        .then(Commands.argument("type", IntegerArgumentType.integer(0, WerewolfForms.HUMAN.value().getSkinTypes() - 1))
+                        .then(Commands.argument("type", IntegerArgumentType.integer(0))
                                 .executes(context -> {
                                     return setSkin(context, context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "type"), WerewolfForms.HUMAN);
                                 })));

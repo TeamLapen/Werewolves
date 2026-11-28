@@ -1,23 +1,21 @@
 package de.teamlapen.werewolves.client.model;
 
+import de.teamlapen.werewolves.api.client.render.WerewolfSkinAsset;
 import de.teamlapen.werewolves.client.renderer.entities.WerewolfRenderState;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.List;
 
 public record WerewolfModelWrapper(@Nullable WerewolfBaseModel model,
                                    Collection<? extends RenderLayer<WerewolfRenderState, WerewolfBaseModel>> layers,
-                                   List<Identifier> textures, float shadow) {
+                                   @Nullable WerewolfSkinAsset skin, float shadow) {
 
     public static class Builder {
         private WerewolfBaseModel model = null;
         private Collection<? extends RenderLayer<WerewolfRenderState, WerewolfBaseModel>> layers = Collections.emptyList();
-        private List<Identifier> textures = Collections.emptyList();
+        private @Nullable WerewolfSkinAsset skin;
         private float shadow = 0f;
 
         public Builder model(WerewolfBaseModel model) {
@@ -30,13 +28,9 @@ public record WerewolfModelWrapper(@Nullable WerewolfBaseModel model,
             return this;
         }
 
-        public Builder textures(List<Identifier> textures) {
-            this.textures = textures;
+        public Builder skin(WerewolfSkinAsset skin) {
+            this.skin = skin;
             return this;
-        }
-
-        public Builder textures(Identifier... textures) {
-            return this.textures(Arrays.asList(textures));
         }
 
         public Builder shadow(float size) {
@@ -45,7 +39,7 @@ public record WerewolfModelWrapper(@Nullable WerewolfBaseModel model,
         }
 
         public WerewolfModelWrapper build() {
-            return new WerewolfModelWrapper(this.model, this.layers, this.textures, this.shadow);
+            return new WerewolfModelWrapper(this.model, this.layers, this.skin, this.shadow);
         }
 
     }

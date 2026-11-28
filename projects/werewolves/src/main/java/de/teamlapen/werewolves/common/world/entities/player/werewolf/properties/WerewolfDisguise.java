@@ -5,6 +5,7 @@ import de.teamlapen.faction.api.factions.IDisguise;
 import de.teamlapen.faction.api.factions.IFaction;
 import de.teamlapen.faction.api.factions.IPlayableFaction;
 import de.teamlapen.sync.PropertyParentSync;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfFormTags;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
 import net.minecraft.core.Holder;
 import org.jetbrains.annotations.Nullable;
@@ -25,7 +26,7 @@ public class WerewolfDisguise extends PropertyParentSync implements IDisguise {
 
     @Override
     public Holder<? extends IFaction<?>> getViewedFaction(@Nullable Holder<? extends IFaction<?>> viewerFaction) {
-        return this.werewolf.getForm().value().isTransformed() ? actualFaction() : Factions.NEUTRAL;
+        return this.werewolf.getForm().is(WerewolfFormTags.TRANSFORMED) ? actualFaction() : Factions.NEUTRAL;
     }
 
     @Override
@@ -40,6 +41,6 @@ public class WerewolfDisguise extends PropertyParentSync implements IDisguise {
 
     @Override
     public boolean isDisguised() {
-        return !this.werewolf.getForm().value().isTransformed();
+        return !this.werewolf.getForm().is(WerewolfFormTags.TRANSFORMED);
     }
 }
