@@ -1,12 +1,24 @@
 package de.teamlapen.werewolves.common.core;
 
 import de.teamlapen.faction.api.FactionRegistries;
+import de.teamlapen.werewolves.api.WIdentifier;
+import de.teamlapen.werewolves.api.WerewolvesRegistries;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
 import de.teamlapen.werewolves.common.world.features.WerewolvesBiomeFeatures;
+import net.minecraft.core.Registry;
 import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.NewRegistryEvent;
+import net.neoforged.neoforge.registries.RegistryBuilder;
 
 public class ModRegistries {
+
+    public static final Registry<WerewolfForm> WEREWOLF_FORMS = new RegistryBuilder<>(WerewolvesRegistries.Keys.WEREWOLF_FORM).sync(true).defaultKey(WIdentifier.mod("none")).create();
+
+    static void registerRegistries(NewRegistryEvent event) {
+        event.register(WEREWOLF_FORMS);
+    }
 
     public static final RegistrySetBuilder DATA_BUILDER = new RegistrySetBuilder()
             .add(Registries.BIOME, ModBiomes::createBiomes)

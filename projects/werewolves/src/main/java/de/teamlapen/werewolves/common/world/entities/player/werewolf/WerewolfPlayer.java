@@ -1,16 +1,10 @@
 package de.teamlapen.werewolves.common.world.entities.player.werewolf;
 
-import de.teamlapen.faction.common.util.ScoreboardUtil;
-import de.teamlapen.faction.common.world.entities.player.LevelAttributeModifier;
-import de.teamlapen.library.api.world.EnumStrength;
-import net.minecraft.world.level.ChunkPos;
-
 import de.teamlapen.faction.api.factions.IDisguise;
 import de.teamlapen.faction.api.factions.actions.IAction;
 import de.teamlapen.faction.api.factions.actions.IActionHandler;
 import de.teamlapen.faction.api.factions.level.FactionUpdate;
 import de.teamlapen.faction.api.factions.lord.ILordPlayer;
-import de.teamlapen.faction.api.factions.refinements.IRefinementHandler;
 import de.teamlapen.faction.api.factions.skills.ISkillHandler;
 import de.teamlapen.faction.common.config.FactionConfig;
 import de.teamlapen.faction.common.factions.FactionBasePlayer;
@@ -18,13 +12,19 @@ import de.teamlapen.faction.common.factions.actions.ActionHandler;
 import de.teamlapen.faction.common.factions.skills.SkillHandler;
 import de.teamlapen.faction.common.util.AttachmentSynchronization;
 import de.teamlapen.faction.common.util.ModCodecs;
-import de.teamlapen.werewolves.api.WReference;
+import de.teamlapen.faction.common.util.ScoreboardUtil;
+import de.teamlapen.faction.common.world.entities.player.LevelAttributeModifier;
+import de.teamlapen.library.api.world.EnumStrength;
 import de.teamlapen.werewolves.api.WIdentifier;
+import de.teamlapen.werewolves.api.WReference;
 import de.teamlapen.werewolves.api.entities.player.IWerewolfPlayer;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.api.items.IWerewolfArmor;
-import de.teamlapen.werewolves.common.core.*;
 import de.teamlapen.werewolves.common.config.ModConfig;
+import de.teamlapen.werewolves.common.core.*;
+import de.teamlapen.werewolves.common.world.attachments.LevelWolfsbane;
+import de.teamlapen.werewolves.common.world.attachments.ModDamageSources;
 import de.teamlapen.werewolves.common.world.effects.LupusSanguinemEffect;
 import de.teamlapen.werewolves.common.world.effects.WolfsbaneEffect;
 import de.teamlapen.werewolves.common.world.effects.inst.WerewolfNightVisionEffectInstance;
@@ -33,8 +33,6 @@ import de.teamlapen.werewolves.common.world.entities.player.werewolf.properties.
 import de.teamlapen.werewolves.misc.mixin.FoodStatsAccessor;
 import de.teamlapen.werewolves.misc.mixin.entity.PlayerAccessor;
 import de.teamlapen.werewolves.util.*;
-import de.teamlapen.werewolves.common.world.attachments.LevelWolfsbane;
-import de.teamlapen.werewolves.common.world.attachments.ModDamageSources;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -52,17 +50,19 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.server.permission.PermissionAPI;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import javax.annotation.Nullable;
-import java.util.*;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implements IWerewolfPlayer {
     private static final Logger LOGGER = LogManager.getLogger();
@@ -73,7 +73,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
     }
 
     private final WerewolfSkillProperties specialAttributes = new WerewolfSkillProperties();
-    private WerewolfForm form = WerewolfForm.NONE;
+    private Holder<WerewolfForm> form = WerewolfForms.NONE;
     @Nullable
     private Holder<WerewolfFormAction> lastFormAction;
 
@@ -91,11 +91,11 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
     }
 
     @Override
-    public WerewolfForm getForm() {
+    public Holder<WerewolfForm> getForm() {
         return this.form;
     }
 
-    public void setForm(Holder<WerewolfFormAction> action, WerewolfForm form) {
+    public void setForm(Holder<WerewolfFormAction> action, Holder<WerewolfForm> form) {
         switchForm(form);
         this.lastFormAction = action;
         //noinspection ConstantValue
@@ -115,12 +115,12 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
         return inventory;
     }
 
-    public void switchForm(WerewolfForm form) {
-        if (this.form == form) return;
+    public void switchForm(Holder<WerewolfForm> form) {
+        if (this.form.equals(form)) return;
         var previousForm = this.form;
         this.form = form;
         this.player.refreshDimensions();
-        if (!this.form.isHumanLike()) {
+        if (!this.form.value().isHumanLike()) {
             ((PlayerAccessor) this.player).invoke_removeEntitiesOnShoulder();
         }
         if (!this.player.level().isClientSide()) {
@@ -138,17 +138,17 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
         return stacks.stream().allMatch(this::canWearArmor);
     }
 
-    public boolean canWearArmor(WerewolfForm form, List<ItemStack> stack) {
+    public boolean canWearArmor(Holder<WerewolfForm> form, List<ItemStack> stack) {
         return stack.stream().allMatch(s -> canWearArmor(form, s));
     }
 
-    public boolean canWearArmor(WerewolfForm form, ItemStack stack) {
+    public boolean canWearArmor(Holder<WerewolfForm> form, ItemStack stack) {
         if (stack.isEmpty()) {
             return true;
         } else if (stack.getItem() instanceof IWerewolfArmor armor) {
             return armor.canWear(this, form);
         } else {
-            return form.isHumanLike() && (!form.isTransformed() || this.getSkillHandler().isSkillEnabled(ModSkills.WEAR_ARMOR));
+            return form.value().isHumanLike() && (!form.value().isTransformed() || this.getSkillHandler().isSkillEnabled(ModSkills.WEAR_ARMOR));
         }
     }
 
@@ -195,7 +195,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
                 }
 
                 MobEffectInstance effect = this.player.getEffect(MobEffects.NIGHT_VISION);
-                if (this.getForm().isTransformed() && this.specialAttributes.night_vision) {
+                if (this.getForm().value().isTransformed() && this.specialAttributes.night_vision) {
                     if (effect == null || !effect.factions$hasProperty(WReference.PERMANENT_INVISIBLE_MOB_EFFECT)) {
                         if (effect != null) {
                             player.removeEffectNoUpdate(effect.getEffect());
@@ -220,7 +220,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
                 }
 
                 MobEffectInstance effect = this.player.getEffect(MobEffects.NIGHT_VISION);
-                if (this.getForm().isTransformed() && this.specialAttributes.night_vision && !(effect instanceof WerewolfNightVisionEffectInstance)) {
+                if (this.getForm().value().isTransformed() && this.specialAttributes.night_vision && !(effect instanceof WerewolfNightVisionEffectInstance)) {
                     player.removeEffectNoUpdate(MobEffects.NIGHT_VISION);
                     player.addEffect(new WerewolfNightVisionEffectInstance());
                 }
@@ -244,21 +244,21 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
         ((FoodStatsAccessor) stats).setTickTimer(((FoodStatsAccessor) stats).getTickTimer() + 1);
     }
 
-    public void setGlowingEyes(WerewolfForm form, boolean on) {
+    public void setGlowingEyes(Holder<WerewolfForm> form, boolean on) {
         this.customization.setGlowingEyes(form, on);
     }
 
     @Override
-    public void setEyeType(WerewolfForm form, int type) {
+    public void setEyeType(Holder<WerewolfForm> form, int type) {
         this.customization.setEyeType(form, type);
     }
 
     @Override
-    public void setSkinType(WerewolfForm form, int type) {
+    public void setSkinType(Holder<WerewolfForm> form, int type) {
         this.customization.setSkinType(form, type);
     }
 
-    public void setSkinData(WerewolfForm form, int[] data) {
+    public void setSkinData(Holder<WerewolfForm> form, int[] data) {
         this.setEyeType(form, data[0]);
         this.setSkinType(form, data[1]);
         this.setGlowingEyes(form, data[2] == 1);
@@ -294,7 +294,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
     }
 
     public boolean canBite() {
-        return this.form.isTransformed() && !this.player.isSpectator() && this.getLevel() > 0 && this.specialAttributes.biteTicks <= 0 && (!(player instanceof ServerPlayer) || PermissionAPI.getPermission((ServerPlayer) this.asEntity(), Permissions.BITE));
+        return this.form.value().isTransformed() && !this.player.isSpectator() && this.getLevel() > 0 && this.specialAttributes.biteTicks <= 0 && (!(player instanceof ServerPlayer) || PermissionAPI.getPermission((ServerPlayer) this.asEntity(), Permissions.BITE));
     }
 
     public boolean bite(int entityId) {
@@ -307,7 +307,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
 
     private boolean bite(LivingEntity entity) {
         if (this.specialAttributes.biteTicks > 0) return false;
-        if (!this.form.isTransformed()) return false;
+        if (!this.form.value().isTransformed()) return false;
         if (!canBite()) return false;
         if (!canBiteEntity(entity)) return false;
         if (!(asEntity().level() instanceof ServerLevel serverLevel)) return false;
@@ -318,7 +318,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
             this.asEntity().playSound(ModSounds.ENTITY_WEREWOLF_BITE.get(), 1.0F, 1.0F);
             this.eatEntity(entity);
             this.specialAttributes.biteTicks = ModConfig.balance().PLAYER.bite_cooldown.get();
-            if (!getForm().isHumanLike()) {
+            if (!getForm().value().isHumanLike()) {
                 if (this.skillHandler.isSkillEnabled(ModSkills.STUN_BITE)) {
                     int duration = ModConfig.balance().SKILLS.stun_bite_duration.get();
                     if (refinements.isRefinementEquipped(ModRefinements.STUN_BITE)) {
@@ -417,7 +417,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
 
     @Override
     public boolean isDisguised() {
-        return !this.getForm().isTransformed();
+        return !this.getForm().value().isTransformed();
     }
 
     @Nullable
@@ -472,7 +472,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
 
     public void checkToolDamage(ItemStack from, ItemStack itemInHand, boolean forceCalculation) {
         AttributeInstance attribute = player.getAttribute(Attributes.ATTACK_DAMAGE);
-        if (this.getLevel() > 0 && this.form.isTransformed() && itemInHand.isEmpty()) {
+        if (this.getLevel() > 0 && this.form.value().isTransformed() && itemInHand.isEmpty()) {
             if (!from.isEmpty() || forceCalculation) {
                 float damage = ModConfig.balance().PLAYER.werewolf_claw_damage.get().floatValue();
                 if (specialAttributes.diggerTier != null) {
@@ -523,17 +523,17 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
     }
 
     @Override
-    public int getEyeType(WerewolfForm form) {
+    public int getEyeType(Holder<WerewolfForm> form) {
         return this.customization.getEyeType(form);
     }
 
     @Override
-    public int getSkinType(WerewolfForm form) {
+    public int getSkinType(Holder<WerewolfForm> form) {
         return this.customization.getSkinType(form);
     }
 
     @Override
-    public boolean hasGlowingEyes(WerewolfForm form) {
+    public boolean hasGlowingEyes(Holder<WerewolfForm> form) {
         return this.customization.hasGlowingEyes(form);
     }
 

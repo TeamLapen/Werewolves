@@ -1,11 +1,12 @@
 package de.teamlapen.werewolves.api.entities.werewolf;
 
-import javax.annotation.Nonnull;
+import net.minecraft.core.Holder;
+
 import javax.annotation.Nullable;
 
 public interface IWerewolfDataholder {
 
-    WerewolfForm getForm();
+    Holder<WerewolfForm> getForm();
 
     default int getSkinType() {
         return this.getSkinType(this.getForm());
@@ -19,13 +20,13 @@ public interface IWerewolfDataholder {
         return hasGlowingEyes(this.getForm());
     }
 
-    int getSkinType(@Nullable WerewolfForm form);
+    int getSkinType(@Nullable Holder<WerewolfForm> form);
 
-    int getEyeType(@Nullable WerewolfForm form);
+    int getEyeType(@Nullable Holder<WerewolfForm> form);
 
-    void setSkinType(@Nullable WerewolfForm form, int skinType);
+    void setSkinType(@Nullable Holder<WerewolfForm> form, int skinType);
 
-    void setEyeType(@Nullable WerewolfForm form, int eyeType);
+    void setEyeType(@Nullable Holder<WerewolfForm> form, int eyeType);
 
-    boolean hasGlowingEyes(WerewolfForm form);
+    boolean hasGlowingEyes(Holder<WerewolfForm> form);
 }

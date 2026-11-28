@@ -1,11 +1,9 @@
 package de.teamlapen.werewolves.common.world.entities.player.werewolf.actions;
 
 import de.teamlapen.faction.api.factions.actions.IActionResult;
-
-import de.teamlapen.faction.common.util.RegUtil;
 import de.teamlapen.werewolves.api.WIdentifier;
 import de.teamlapen.werewolves.api.entities.player.IWerewolfPlayer;
-import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.common.config.ModConfig;
 import de.teamlapen.werewolves.common.core.ModActions;
 import de.teamlapen.werewolves.common.core.ModAttributes;
@@ -22,7 +20,7 @@ public class SurvivalWerewolfFormAction extends WerewolfFormAction {
 
     public static final UUID CLIMBER_ID = UUID.fromString("df949628-07c5-4e9b-974f-9f005a74ab51");
     public SurvivalWerewolfFormAction() {
-        super(WerewolfForm.SURVIVALIST);
+        super(WerewolfForms.SURVIVALIST);
         attributes.add(new Modifier.Builder(ModAttributes.BITE_DAMAGE, WIdentifier.mod("survival_form_claw_damage")).withValues(ModConfig.balance().SKILLS.survival_form_bite_damage, AttributeModifier.Operation.ADD_VALUE).build());
         attributes.add(new Modifier.Builder(Attributes.MAX_HEALTH, WIdentifier.mod("survival_form_health")).withDayModifier(0.5).withValues(ModConfig.balance().SKILLS.survival_form_health, AttributeModifier.Operation.ADD_VALUE).build());
         attributes.add(new Modifier.Builder(Attributes.ARMOR, WIdentifier.mod("survival_form_armor")).withDayModifier(0.7).withValues(ModConfig.balance().SKILLS.survival_form_armor, AttributeModifier.Operation.ADD_VALUE).build());

@@ -1,13 +1,15 @@
 package de.teamlapen.werewolves.client.model;
 
-import de.teamlapen.werewolves.client.renderer.entities.WerewolfRenderState;
-
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.teamlapen.werewolves.api.WIdentifier;
-import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
+import de.teamlapen.werewolves.client.renderer.entities.WerewolfRenderState;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
@@ -256,8 +258,8 @@ public class WerewolfSurvivalistModel extends WerewolfBaseModel {
     @Nonnull
     public static List<Identifier> getSurvivalTextures() {
         List<Identifier> locs = getTextures("textures/entity/werewolf/survivalist");
-        if (locs.size() < WerewolfForm.SURVIVALIST.getSkinTypes()) {
-            for (int i = locs.size(); i < WerewolfForm.SURVIVALIST.getSkinTypes(); i++) {
+        if (locs.size() < WerewolfForms.SURVIVALIST.value().getSkinTypes()) {
+            for (int i = locs.size(); i < WerewolfForms.SURVIVALIST.value().getSkinTypes(); i++) {
                 Identifier s = WIdentifier.mod("textures/entity/werewolf/survivalist/survivalist_" + i + ".png");
                 locs.add(s);
             }

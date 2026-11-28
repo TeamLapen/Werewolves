@@ -4,18 +4,16 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import de.teamlapen.werewolves.api.entities.werewolf.IWerewolf;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.client.core.ModModelRender;
-import de.teamlapen.werewolves.client.model.Werewolf4LModel;
-import de.teamlapen.werewolves.client.model.WerewolfBaseModel;
-import de.teamlapen.werewolves.client.model.WerewolfBeastModel;
-import de.teamlapen.werewolves.client.model.WerewolfSurvivalistModel;
-import de.teamlapen.werewolves.client.model.WerewolfModelWrapper;
+import de.teamlapen.werewolves.client.model.*;
 import de.teamlapen.werewolves.client.renderer.entities.layer.WerewolfFaceOverlayLayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,29 +29,29 @@ import java.util.Map;
  */
 public abstract class BaseWerewolfRenderer<T extends LivingEntity & IWerewolf> extends LivingEntityRenderer<T, WerewolfRenderState, WerewolfBaseModel> {
 
-    private final Map<WerewolfForm, WerewolfModelWrapper> models = new HashMap<>();
-    private WerewolfForm form = WerewolfForm.NONE;
+    private final Map<Holder<WerewolfForm>, WerewolfModelWrapper> models = new HashMap<>();
+    private Holder<WerewolfForm> form = WerewolfForms.NONE;
 
     @SuppressWarnings("DataFlowIssue")
     public BaseWerewolfRenderer(EntityRendererProvider.Context context, float size) {
         super(context, null, 0f);
 
-        this.models.put(WerewolfForm.NONE, new WerewolfModelWrapper.Builder()
+        this.models.put(WerewolfForms.NONE, new WerewolfModelWrapper.Builder()
                 .shadow(0)
                 .build());
-        this.models.put(WerewolfForm.BEAST, new WerewolfModelWrapper.Builder()
+        this.models.put(WerewolfForms.BEAST, new WerewolfModelWrapper.Builder()
                 .model(new WerewolfBeastModel(context.bakeLayer(ModModelRender.WEREWOLF_BEAST)))
                 .layers(Collections.singleton(new WerewolfFaceOverlayLayer(this)))
                 .textures(WerewolfBeastModel.getBeastTextures())
                 .shadow(2.6f * size)
                 .build());
-        this.models.put(WerewolfForm.SURVIVALIST, new WerewolfModelWrapper.Builder()
+        this.models.put(WerewolfForms.SURVIVALIST, new WerewolfModelWrapper.Builder()
                 .model(new WerewolfSurvivalistModel(context.bakeLayer(ModModelRender.WEREWOLF_SURVIVALIST)))
                 .layers(Collections.singleton(new WerewolfFaceOverlayLayer(this)))
                 .textures(WerewolfSurvivalistModel.getSurvivalTextures())
                 .shadow(size)
                 .build());
-        this.models.put(WerewolfForm.BEAST4L, new WerewolfModelWrapper.Builder()
+        this.models.put(WerewolfForms.BEAST4L, new WerewolfModelWrapper.Builder()
                 .model(new Werewolf4LModel(context.bakeLayer(ModModelRender.WEREWOLF_4L)))
                 .layers(Collections.singleton(new WerewolfFaceOverlayLayer(this)))
                 .textures(Werewolf4LModel.get4LTextures())
@@ -61,15 +59,15 @@ public abstract class BaseWerewolfRenderer<T extends LivingEntity & IWerewolf> e
                 .build());
     }
 
-    protected WerewolfModelWrapper getWrapper(WerewolfForm type) {
-        return this.models.getOrDefault(type, this.models.get(WerewolfForm.NONE));
+    protected WerewolfModelWrapper getWrapper(Holder<WerewolfForm> type) {
+        return this.models.getOrDefault(type, this.models.get(WerewolfForms.NONE));
     }
 
     /**
      * Switches model and layers to the given form
      */
-    protected void switchModel(WerewolfForm type) {
-        if (this.form == type) return;
+    protected void switchModel(Holder<WerewolfForm> type) {
+        if (this.form.equals(type)) return;
         this.form = type;
         WerewolfModelWrapper wrapper = getWrapper(type);
         this.model = wrapper.model();
@@ -85,7 +83,7 @@ public abstract class BaseWerewolfRenderer<T extends LivingEntity & IWerewolf> e
     @Override
     public void extractRenderState(T entity, WerewolfRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
-        WerewolfForm form = entity.getForm();
+        Holder<WerewolfForm> form = entity.getForm();
         WerewolfRenderState.extract(entity, entity, form, state, partialTicks, this.itemModelResolver);
         var textures = getWrapper(form).textures();
         state.texture = textures.isEmpty() ? MissingTextureAtlasSprite.getLocation() : textures.get(state.skinType % textures.size());
@@ -107,7 +105,7 @@ public abstract class BaseWerewolfRenderer<T extends LivingEntity & IWerewolf> e
     @Override
     protected void setupRotations(WerewolfRenderState state, PoseStack poseStack, float bodyRot, float entityScale) {
         super.setupRotations(state, poseStack, bodyRot, entityScale);
-        if (state.swimAmount > 0.0F && state.form.isHumanLike()) {
+        if (state.swimAmount > 0.0F && state.form.value().isHumanLike()) {
             float f3 = state.isInWater ? -90.0F - state.xRot : -90.0F;
             float f4 = Mth.lerp(state.swimAmount, 0.0F, f3);
             poseStack.mulPose(Axis.XP.rotationDegrees(f4));

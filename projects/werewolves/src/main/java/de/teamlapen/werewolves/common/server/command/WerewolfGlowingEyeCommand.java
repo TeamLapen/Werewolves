@@ -8,6 +8,7 @@ import de.teamlapen.werewolves.common.server.command.arguments.WerewolfFormArgum
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.player.Player;
 
 public class WerewolfGlowingEyeCommand extends BasicCommand {
@@ -22,7 +23,7 @@ public class WerewolfGlowingEyeCommand extends BasicCommand {
     }
 
     @SuppressWarnings("SameReturnValue")
-    private static int setGlowingEyes(Player playerEntity, boolean on, WerewolfForm form) {
+    private static int setGlowingEyes(Player playerEntity, boolean on, Holder<WerewolfForm> form) {
         WerewolfPlayer.get(playerEntity).setGlowingEyes(form, on);
         return 0;
     }

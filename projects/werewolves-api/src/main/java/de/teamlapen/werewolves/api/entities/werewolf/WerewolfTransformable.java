@@ -1,5 +1,6 @@
 package de.teamlapen.werewolves.api.entities.werewolf;
 
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -34,7 +35,7 @@ public interface WerewolfTransformable extends IWerewolfDataholder {
 
     boolean canTransform();
 
-    WerewolfForm getForm();
+    Holder<WerewolfForm> getForm();
 
     default void reset() {
     }

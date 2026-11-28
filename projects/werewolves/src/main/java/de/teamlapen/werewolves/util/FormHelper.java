@@ -4,6 +4,7 @@ import de.teamlapen.faction.common.factions.actions.ActionHandler;
 import de.teamlapen.werewolves.api.entities.player.IWerewolfPlayer;
 import de.teamlapen.werewolves.api.entities.werewolf.IWerewolfDataholder;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.common.config.ModConfig;
 import de.teamlapen.werewolves.common.core.ModBiomes;
 import de.teamlapen.werewolves.common.tags.ModBiomeTags;
@@ -42,13 +43,13 @@ public class FormHelper {
         return biome.is(ModBiomeTags.IS_WEREWOLF_BIOME) || world.getBiome(pos).unwrapKey().map(ResourceKey::identifier).map(noWerewolfFormTickingBiomes::contains).orElse(false);
     }
 
-    public static WerewolfForm getForm(LivingEntity entity) {
+    public static Holder<WerewolfForm> getForm(LivingEntity entity) {
         if (entity instanceof Player player) {
             return WerewolfPlayer.get(player).getForm();
         } else if (entity instanceof IWerewolfDataholder holder) {
             return holder.getForm();
         }
-        return WerewolfForm.NONE;
+        return WerewolfForms.NONE;
     }
 
     public static boolean isFormActionActive(IWerewolfPlayer player) {

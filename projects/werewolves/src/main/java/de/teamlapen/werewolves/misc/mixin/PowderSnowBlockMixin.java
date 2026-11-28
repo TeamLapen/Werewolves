@@ -1,6 +1,6 @@
 package de.teamlapen.werewolves.misc.mixin;
 
-import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.common.core.ModSkills;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
 import net.minecraft.world.entity.Entity;
@@ -18,7 +18,7 @@ public class PowderSnowBlockMixin {
     private static void walk(Entity pEntity, CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValue() && pEntity instanceof Player player) {
             WerewolfPlayer werewolf = WerewolfPlayer.get(player);
-            if (werewolf.getForm() == WerewolfForm.SURVIVALIST && werewolf.getSkillHandler().isSkillEnabled(ModSkills.WOLF_PAWN)) {
+            if (werewolf.getForm().is(WerewolfForms.SURVIVALIST.getKey()) && werewolf.getSkillHandler().isSkillEnabled(ModSkills.WOLF_PAWN)) {
                 cir.setReturnValue(true);
             }
         }

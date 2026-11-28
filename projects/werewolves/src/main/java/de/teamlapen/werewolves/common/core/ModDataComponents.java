@@ -3,6 +3,7 @@ package de.teamlapen.werewolves.common.core;
 import com.mojang.serialization.Codec;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
 import de.teamlapen.werewolves.util.REFERENCE;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -15,7 +16,7 @@ public class ModDataComponents {
 
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> MINION_EYES = DATA_COMPONENTS.registerComponentType("werewolf_eyes", builder -> builder.networkSynchronized(ByteBufCodecs.VAR_INT).persistent(Codec.INT));
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<WerewolfForm>> WEREWOLF_FORM = DATA_COMPONENTS.registerComponentType("werewolf_type", builder -> builder.networkSynchronized(WerewolfForm.STREAM_CODEC).persistent(WerewolfForm.CODEC));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Holder<WerewolfForm>>> WEREWOLF_FORM = DATA_COMPONENTS.registerComponentType("werewolf_type", builder -> builder.networkSynchronized(WerewolfForm.STREAM_CODEC).persistent(WerewolfForm.CODEC));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> GLOWING_EYES = DATA_COMPONENTS.registerComponentType("glowing_eyes", builder -> builder.networkSynchronized(ByteBufCodecs.BOOL).persistent(Codec.BOOL));
 
     static void register(IEventBus eventBus) {

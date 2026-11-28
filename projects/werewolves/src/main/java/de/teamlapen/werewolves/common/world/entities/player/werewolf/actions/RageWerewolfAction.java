@@ -1,12 +1,10 @@
 package de.teamlapen.werewolves.common.world.entities.player.werewolf.actions;
 
-import de.teamlapen.faction.common.util.RegUtil;
-
 import de.teamlapen.faction.api.factions.actions.IActionResult;
-
 import de.teamlapen.faction.api.factions.actions.ILastingAction;
+import de.teamlapen.faction.common.util.RegUtil;
 import de.teamlapen.werewolves.api.entities.player.IWerewolfPlayer;
-import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.common.config.ModConfig;
 import de.teamlapen.werewolves.common.core.ModAttributes;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -34,7 +32,7 @@ public class RageWerewolfAction extends DefaultWerewolfAction implements ILastin
 
     @Override
     public IActionResult canBeUsedBy(IWerewolfPlayer player) {
-        return (player.getForm().isTransformed()) ? IActionResult.SUCCESS : IActionResult.RESTRICTED;
+        return (player.getForm().value().isTransformed()) ? IActionResult.SUCCESS : IActionResult.RESTRICTED;
     }
 
     @Override
@@ -67,8 +65,8 @@ public class RageWerewolfAction extends DefaultWerewolfAction implements ILastin
     }
 
     protected void applyEffects(IWerewolfPlayer werewolf) {
-        int speedAmplifier = werewolf.getForm() == WerewolfForm.SURVIVALIST ? 1 : 0;
-        int damageAmplifier = werewolf.getForm() == WerewolfForm.BEAST ? 1 : 0;
+        int speedAmplifier = werewolf.getForm().is(WerewolfForms.SURVIVALIST.getKey()) ? 1 : 0;
+        int damageAmplifier = werewolf.getForm().is(WerewolfForms.BEAST.getKey()) ? 1 : 0;
         addEffectInstance(werewolf, new MobEffectInstance(MobEffects.SPEED, 22, speedAmplifier, false, false));
         addEffectInstance(werewolf, new MobEffectInstance(MobEffects.STRENGTH, 22, damageAmplifier, false, false));
     }

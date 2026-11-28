@@ -4,9 +4,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import de.teamlapen.faction.common.factions.actions.ActionHandler;
 import de.teamlapen.werewolves.api.WIdentifier;
 import de.teamlapen.werewolves.common.core.ModActions;
-import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
 import de.teamlapen.werewolves.common.network.ServerboundBiteEventPackage;
 import de.teamlapen.werewolves.common.network.ServerboundSimpleInputEventPacket;
+import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
 import de.teamlapen.werewolves.util.Helper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -63,7 +63,7 @@ public class ModKeys {
             if (key == LEAP && Minecraft.getInstance().options.keyJump.isDown()) {
                 if (Helper.isWerewolf(player)) {
                     WerewolfPlayer werewolf = WerewolfPlayer.get(player);
-                    if (!werewolf.getActionHandler().isActionOnCooldown(ModActions.LEAP) && werewolf.getForm().isTransformed()) {
+                    if (!werewolf.getActionHandler().isActionOnCooldown(ModActions.LEAP) && werewolf.getForm().value().isTransformed()) {
                         player.connection.send(new ServerboundSimpleInputEventPacket(ServerboundSimpleInputEventPacket.Action.LEAP));
                         werewolf.getActionHandler().toggleAction(ModActions.LEAP, new ActionHandler.ActivationContext());
                     }

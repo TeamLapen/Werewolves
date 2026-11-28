@@ -1,17 +1,6 @@
 package de.teamlapen.werewolves.common.world.entities;
 
-import de.teamlapen.werewolves.common.tags.ModDamageTypeTags;
-import de.teamlapen.werewolves.common.tags.ModItemTags;
-import net.minecraft.world.entity.ai.targeting.TargetingConditions;
-
-import net.minecraft.world.entity.EquipmentSlot;
-
-import java.util.Arrays;
-
-import de.teamlapen.werewolves.common.core.ModFactions;
-
 import de.teamlapen.faction.api.factions.IFaction;
-
 import de.teamlapen.faction.common.util.TotemHelper;
 import de.teamlapen.werewolves.api.entities.werewolf.IVillagerTransformable;
 import de.teamlapen.werewolves.api.entities.werewolf.TransformType;
@@ -20,14 +9,17 @@ import de.teamlapen.werewolves.api.items.ISilverItem;
 import de.teamlapen.werewolves.common.config.ModConfig;
 import de.teamlapen.werewolves.common.core.ModDamageTypes;
 import de.teamlapen.werewolves.common.core.ModEffects;
+import de.teamlapen.werewolves.common.core.ModFactions;
 import de.teamlapen.werewolves.common.core.ModSkills;
+import de.teamlapen.werewolves.common.network.ClientboundAttackTargetEventPacket;
+import de.teamlapen.werewolves.common.tags.ModDamageTypeTags;
+import de.teamlapen.werewolves.common.tags.ModItemTags;
 import de.teamlapen.werewolves.common.world.effects.SilverEffect;
 import de.teamlapen.werewolves.common.world.effects.WerewolfWeakeningEffect;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
 import de.teamlapen.werewolves.misc.mixin.GoalSelectorAccessor;
 import de.teamlapen.werewolves.misc.mixin.NearestAttackabletargetGoalAccessor;
 import de.teamlapen.werewolves.misc.mixin.TargetingConditionsAccessor;
-import de.teamlapen.werewolves.common.network.ClientboundAttackTargetEventPacket;
 import de.teamlapen.werewolves.util.FormHelper;
 import de.teamlapen.werewolves.util.Helper;
 import it.unimi.dsi.fastutil.objects.Object2BooleanArrayMap;
@@ -36,11 +28,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.monster.skeleton.Stray;
@@ -58,6 +52,7 @@ import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.util.Arrays;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
@@ -192,10 +187,10 @@ public class ModEntityEventHandler {
     private boolean checkWerewolfResistance(LivingDamageEvent.Pre event) {
         if (!event.getSource().is(DamageTypeTags.WITCH_RESISTANT_TO) && Helper.isWerewolf(event.getEntity())) {
             float damage = event.getNewDamage();
-            float damageReduction = FormHelper.getForm(event.getEntity()).getDamageReduction();
+            float damageReduction = FormHelper.getForm(event.getEntity()).value().getDamageReduction();
             if (event.getEntity() instanceof Player player) {
                 WerewolfPlayer werewolfPlayer = WerewolfPlayer.get(player);
-                if (!werewolfPlayer.getForm().isTransformed() && werewolfPlayer.getSkillHandler().isSkillEnabled(ModSkills.THICK_FUR)) {
+                if (!werewolfPlayer.getForm().value().isTransformed() && werewolfPlayer.getSkillHandler().isSkillEnabled(ModSkills.THICK_FUR)) {
                     damageReduction *= ModConfig.balance().SKILLS.thick_fur_multiplier.get().floatValue();
                 }
             }

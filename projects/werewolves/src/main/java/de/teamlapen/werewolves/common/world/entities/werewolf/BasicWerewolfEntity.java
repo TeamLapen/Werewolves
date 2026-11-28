@@ -25,6 +25,7 @@ import de.teamlapen.library.api.difficulty.IAdjustableLevel;
 import de.teamlapen.werewolves.api.entities.IEntityFollower;
 import de.teamlapen.werewolves.api.entities.werewolf.TransformType;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfTransformable;
 import de.teamlapen.werewolves.common.config.ModConfig;
 import de.teamlapen.werewolves.common.core.*;
@@ -34,6 +35,7 @@ import de.teamlapen.werewolves.common.world.entities.goals.FollowAlphaWerewolfGo
 import de.teamlapen.werewolves.common.world.entities.minion.WerewolfMinionEntity;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
 import de.teamlapen.werewolves.util.Helper;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -102,7 +104,7 @@ public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements 
 
     @Override
     protected @NotNull EntityDimensions getDefaultDimensions(@NotNull Pose pPose) {
-        return this.getForm().getSize(pPose).map(p -> p.scale(this.getScale())).orElse(super.getDefaultDimensions(pPose));
+        return this.getForm().value().getSize(pPose).map(p -> p.scale(this.getScale())).orElse(super.getDefaultDimensions(pPose));
     }
 
     @Override
@@ -112,7 +114,7 @@ public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements 
 
     @Nonnull
     @Override
-    public abstract WerewolfForm getForm();
+    public abstract Holder<WerewolfForm> getForm();
 
     @Override
     public BasicWerewolfEntity _transformToWerewolf() {
@@ -131,22 +133,22 @@ public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements 
     }
 
     @Override
-    public int getSkinType(@Nullable WerewolfForm form) {
+    public int getSkinType(@Nullable Holder<WerewolfForm> form) {
         return Math.max(0, this.getEntityData().get(SKINTYPE));
     }
 
     @Override
-    public int getEyeType(@Nullable WerewolfForm form) {
+    public int getEyeType(@Nullable Holder<WerewolfForm> form) {
         return Math.max(0, this.getEntityData().get(EYETYPE));
     }
 
     @Override
-    public void setSkinType(@Nullable WerewolfForm form, int skinType) {
+    public void setSkinType(@Nullable Holder<WerewolfForm> form, int skinType) {
         this.getEntityData().set(SKINTYPE, skinType);
     }
 
     @Override
-    public void setEyeType(@Nullable WerewolfForm form, int eyeType) {
+    public void setEyeType(@Nullable Holder<WerewolfForm> form, int eyeType) {
         this.getEntityData().set(EYETYPE, eyeType);
     }
 
@@ -242,7 +244,7 @@ public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements 
     }
 
     @Override
-    public boolean hasGlowingEyes(WerewolfForm form) {
+    public boolean hasGlowingEyes(Holder<WerewolfForm> form) {
         return true; //TODO
     }
 
@@ -475,8 +477,8 @@ public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements 
 
         @NotNull
         @Override
-        public WerewolfForm getForm() {
-            return WerewolfForm.BEAST;
+        public Holder<WerewolfForm> getForm() {
+            return WerewolfForms.BEAST;
         }
 
         @Override
@@ -507,8 +509,8 @@ public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements 
 
         @NotNull
         @Override
-        public WerewolfForm getForm() {
-            return WerewolfForm.SURVIVALIST;
+        public Holder<WerewolfForm> getForm() {
+            return WerewolfForms.SURVIVALIST;
         }
     }
 }
