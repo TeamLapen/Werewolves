@@ -4,6 +4,7 @@ import de.teamlapen.faction.api.factions.IFaction;
 import de.teamlapen.faction.common.util.TotemHelper;
 import de.teamlapen.werewolves.api.entities.werewolf.IVillagerTransformable;
 import de.teamlapen.werewolves.api.entities.werewolf.TransformType;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfFormTags;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfTransformable;
 import de.teamlapen.werewolves.api.items.ISilverItem;
 import de.teamlapen.werewolves.common.config.ModConfig;
@@ -190,7 +191,7 @@ public class ModEntityEventHandler {
             float damageReduction = FormHelper.getForm(event.getEntity()).value().getDamageReduction();
             if (event.getEntity() instanceof Player player) {
                 WerewolfPlayer werewolfPlayer = WerewolfPlayer.get(player);
-                if (!werewolfPlayer.getForm().value().isTransformed() && werewolfPlayer.getSkillHandler().isSkillEnabled(ModSkills.THICK_FUR)) {
+                if (!werewolfPlayer.getForm().is(WerewolfFormTags.TRANSFORMED) && werewolfPlayer.getSkillHandler().isSkillEnabled(ModSkills.THICK_FUR)) {
                     damageReduction *= ModConfig.balance().SKILLS.thick_fur_multiplier.get().floatValue();
                 }
             }

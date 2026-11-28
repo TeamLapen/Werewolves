@@ -1,5 +1,6 @@
 package de.teamlapen.werewolves.common.world.effects;
 
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfFormTags;
 import de.teamlapen.werewolves.common.core.ModEffects;
 import de.teamlapen.werewolves.common.core.ModSkills;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
@@ -24,7 +25,7 @@ public class SilverEffect extends WerewolfWeakeningEffect {
     public static MobEffectInstance createSilverEffect(LivingEntity entity, int defaultDuration, int amplifier, boolean isContinued) {
         if (entity instanceof Player && Helper.isWerewolf(((Player) entity))) {
             var werewolf = WerewolfPlayer.get(((Player) entity));
-            if (werewolf.getForm().value().isHumanLike() && werewolf.getSkillHandler().isSkillEnabled(ModSkills.SILVER_BLOODED)) {
+            if (werewolf.getForm().is(WerewolfFormTags.HUMAN_LIKE) && werewolf.getSkillHandler().isSkillEnabled(ModSkills.SILVER_BLOODED)) {
                 if (amplifier > 0) {
                     amplifier--;
                 } else if (!isContinued){

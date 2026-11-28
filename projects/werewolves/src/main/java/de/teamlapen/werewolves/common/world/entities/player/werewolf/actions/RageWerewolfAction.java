@@ -4,6 +4,7 @@ import de.teamlapen.faction.api.factions.actions.IActionResult;
 import de.teamlapen.faction.api.factions.actions.ILastingAction;
 import de.teamlapen.faction.common.util.RegUtil;
 import de.teamlapen.werewolves.api.entities.player.IWerewolfPlayer;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfFormTags;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.common.config.ModConfig;
 import de.teamlapen.werewolves.common.core.ModAttributes;
@@ -32,7 +33,7 @@ public class RageWerewolfAction extends DefaultWerewolfAction implements ILastin
 
     @Override
     public IActionResult canBeUsedBy(IWerewolfPlayer player) {
-        return (player.getForm().value().isTransformed()) ? IActionResult.SUCCESS : IActionResult.RESTRICTED;
+        return (player.getForm().is(WerewolfFormTags.TRANSFORMED)) ? IActionResult.SUCCESS : IActionResult.RESTRICTED;
     }
 
     @Override

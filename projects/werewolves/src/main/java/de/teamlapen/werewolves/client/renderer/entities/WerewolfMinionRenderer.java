@@ -20,7 +20,8 @@ public class WerewolfMinionRenderer extends BaseWerewolfRenderer<WerewolfMinionE
     }
 
     public int getSkinTextureCount(Holder<WerewolfForm> form) {
-        return this.getWrapper(form).textures().size();
+        var skin = this.getWrapper(form).skin();
+        return skin != null ? skin.getSkinCount() : 0;
     }
 
     public int getEyeTextureCount(Holder<WerewolfForm> form) {

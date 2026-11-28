@@ -2,21 +2,15 @@ package de.teamlapen.werewolves.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.teamlapen.werewolves.client.renderer.entities.WerewolfRenderState;
-import de.teamlapen.werewolves.util.AlphanumericComparator;
-import de.teamlapen.werewolves.util.REFERENCE;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Base model for all werewolf forms.
@@ -73,7 +67,4 @@ public abstract class WerewolfBaseModel extends EntityModel<WerewolfRenderState>
     public void translateToHand(@NotNull WerewolfRenderState state, @NotNull HumanoidArm arm, @NotNull PoseStack stack) {
     }
 
-    protected static List<Identifier> getTextures(String texturePath) {
-        return Minecraft.getInstance().getResourceManager().listResources(texturePath, s -> s.getPath().endsWith(".png")).keySet().stream().sorted(new AlphanumericComparator()).filter(r -> REFERENCE.MODID.equals(r.getNamespace())).collect(Collectors.toList());
-    }
 }

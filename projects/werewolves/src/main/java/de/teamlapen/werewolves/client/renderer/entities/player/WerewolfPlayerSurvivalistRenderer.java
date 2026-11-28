@@ -2,6 +2,7 @@ package de.teamlapen.werewolves.client.renderer.entities.player;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import de.teamlapen.werewolves.api.client.render.WerewolfSkinAsset;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.client.core.ModModelRender;
 import de.teamlapen.werewolves.client.model.WerewolfSurvivalistModel;
@@ -17,8 +18,8 @@ import net.minecraft.world.entity.HumanoidArm;
 
 public class WerewolfPlayerSurvivalistRenderer extends WerewolfPlayerRenderer {
 
-    public WerewolfPlayerSurvivalistRenderer(EntityRendererProvider.Context context) {
-        super(context, new WerewolfSurvivalistModel(context.bakeLayer(ModModelRender.WEREWOLF_SURVIVALIST)), 1F, WerewolfForms.SURVIVALIST, WerewolfSurvivalistModel.getSurvivalTextures());
+    public WerewolfPlayerSurvivalistRenderer(EntityRendererProvider.Context context, WerewolfSkinAsset skin) {
+        super(context, new WerewolfSurvivalistModel(context.bakeLayer(ModModelRender.WEREWOLF_SURVIVALIST)), 1F, WerewolfForms.SURVIVALIST, skin);
         this.addLayer(new WerewolfFaceOverlayLayer(this));
         this.addLayer(new SurvivalItemInMouthLayer(this));
     }

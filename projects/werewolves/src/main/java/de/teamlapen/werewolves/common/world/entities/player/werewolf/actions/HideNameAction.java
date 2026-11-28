@@ -3,6 +3,7 @@ package de.teamlapen.werewolves.common.world.entities.player.werewolf.actions;
 import de.teamlapen.faction.api.factions.actions.IActionResult;
 import de.teamlapen.faction.api.factions.actions.ILastingAction;
 import de.teamlapen.werewolves.api.entities.player.IWerewolfPlayer;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfFormTags;
 import de.teamlapen.werewolves.common.config.ModConfig;
 import org.jetbrains.annotations.NotNull;
 
@@ -39,7 +40,7 @@ public class HideNameAction extends DefaultWerewolfAction implements ILastingAct
 
     @Override
     public boolean onUpdate(@NotNull IWerewolfPlayer werewolf) {
-        return !werewolf.getForm().value().isTransformed();
+        return !werewolf.getForm().is(WerewolfFormTags.TRANSFORMED);
     }
 
     @Override
@@ -49,7 +50,7 @@ public class HideNameAction extends DefaultWerewolfAction implements ILastingAct
 
     @Override
     public IActionResult canBeUsedBy(@NotNull IWerewolfPlayer werewolf) {
-        return (werewolf.getForm().value().isTransformed()) ? IActionResult.SUCCESS : IActionResult.RESTRICTED;
+        return (werewolf.getForm().is(WerewolfFormTags.TRANSFORMED)) ? IActionResult.SUCCESS : IActionResult.RESTRICTED;
     }
 
 

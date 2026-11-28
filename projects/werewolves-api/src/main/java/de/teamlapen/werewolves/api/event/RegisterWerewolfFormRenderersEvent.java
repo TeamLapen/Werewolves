@@ -1,16 +1,20 @@
 package de.teamlapen.werewolves.api.event;
 
 import de.teamlapen.werewolves.api.client.render.IWerewolfFormRenderer;
+import de.teamlapen.werewolves.api.client.render.WerewolfSkinAsset;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;
 import org.jetbrains.annotations.ApiStatus;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
 
 /**
  * Fired on the mod event bus on the client whenever the werewolf player renderers are (re)created.
@@ -23,11 +27,13 @@ public class RegisterWerewolfFormRenderersEvent extends Event implements IModBus
 
     private final Map<ResourceKey<WerewolfForm>, IWerewolfFormRenderer.Factory> factories;
     private final EntityRendererProvider.Context context;
+    private final Function<Identifier, @Nullable WerewolfSkinAsset> skinAssets;
 
     @ApiStatus.Internal
-    public RegisterWerewolfFormRenderersEvent(Map<ResourceKey<WerewolfForm>, IWerewolfFormRenderer.Factory> factories, EntityRendererProvider.Context context) {
+    public RegisterWerewolfFormRenderersEvent(Map<ResourceKey<WerewolfForm>, IWerewolfFormRenderer.Factory> factories, EntityRendererProvider.Context context, Function<Identifier, @Nullable WerewolfSkinAsset> skinAssets) {
         this.factories = factories;
         this.context = context;
+        this.skinAssets = skinAssets;
     }
 
     /**
@@ -42,6 +48,18 @@ public class RegisterWerewolfFormRenderersEvent extends Event implements IModBus
      */
     public void register(Holder<WerewolfForm> form, IWerewolfFormRenderer.Factory factory) {
         register(Objects.requireNonNull(form.getKey(), "Form holder must have a key"), factory);
+    }
+
+    /**
+     * @return the skin asset registered with the given id in {@link RegisterWerewolfSkinAssetsEvent}
+     * @throws IllegalArgumentException if no asset with this id is registered
+     */
+    public WerewolfSkinAsset getSkinAsset(Identifier id) {
+        WerewolfSkinAsset asset = this.skinAssets.apply(id);
+        if (asset == null) {
+            throw new IllegalArgumentException("Unknown werewolf skin asset " + id);
+        }
+        return asset;
     }
 
     public EntityRendererProvider.Context getContext() {

@@ -7,6 +7,7 @@ import de.teamlapen.faction.api.factions.skills.ISkill;
 import de.teamlapen.faction.api.registries.actions.DeferredAction;
 import de.teamlapen.werewolves.api.entities.player.IWerewolfPlayer;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfFormTags;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.common.advancements.criterion.WerewolfActionCriterionTrigger;
 import de.teamlapen.werewolves.common.config.ModConfig;
@@ -221,7 +222,7 @@ public abstract class WerewolfFormAction extends DefaultWerewolfAction implement
         if (player instanceof ServerPlayer && (!PermissionAPI.getPermission((ServerPlayer) player, Permissions.TRANSFORMATION) || !PermissionAPI.getPermission((ServerPlayer) player, Permissions.FORM))) {
             return IActionResult.DISALLOWED_PERMISSION;
         }
-        if (player.isPassenger() && !this.form.value().isHumanLike()) return IActionResult.RESTRICTED;
+        if (player.isPassenger() && !this.form.is(WerewolfFormTags.HUMAN_LIKE)) return IActionResult.RESTRICTED;
         boolean active = werewolf.getActionHandler().isActionActive(this.<ILastingAction<IWerewolfPlayer>>holder());
         if (active) {
             if (Helper.isFullMoon(player.level(), player.blockPosition())) {
@@ -233,7 +234,7 @@ public abstract class WerewolfFormAction extends DefaultWerewolfAction implement
             if (this.form.value().getSize(werewolf.asEntity().getPose()).map(dimensions -> dimensions.makeBoundingBox(werewolf.asEntity().position())).filter(s -> werewolf.asEntity().level().collidesWithSuffocatingBlock(werewolf.asEntity(), s)).isPresent()) {
                 return IActionResult.RESTRICTED;
             }
-            if (werewolf.getForm().value().isTransformed()) {
+            if (werewolf.getForm().is(WerewolfFormTags.TRANSFORMED)) {
                 return IActionResult.SUCCESS;
             } else {
                 if (player.level().getBiome(player.blockPosition()).is(ModBiomes.WEREWOLF_FOREST)) {

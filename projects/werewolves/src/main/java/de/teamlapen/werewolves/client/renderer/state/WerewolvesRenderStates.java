@@ -4,8 +4,8 @@ import de.teamlapen.werewolves.api.WIdentifier;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.client.WerewolvesModClient;
+import de.teamlapen.werewolves.client.core.ModSkinAssets;
 import de.teamlapen.werewolves.client.gui.WerewolfPlayerAppearanceScreen;
-import de.teamlapen.werewolves.client.model.WerewolfEarsModel;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
 import de.teamlapen.werewolves.util.Helper;
 import net.minecraft.client.Minecraft;
@@ -19,7 +19,6 @@ import net.minecraft.world.entity.Avatar;
 import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 
-import java.util.List;
 
 /**
  * Additional render data attached to vanilla render states
@@ -58,26 +57,17 @@ public class WerewolvesRenderStates {
         return WerewolfPlayer.get(player).getForm();
     }
 
-    private static List<Identifier> humanTextures;
-
     private static void extractWerewolfPlayer(Avatar avatar, AvatarRenderState state) {
         state.setRenderData(WEREWOLF_PLAYER, null);
         state.setRenderData(HUMAN_FORM_TEXTURE, null);
         if (!(avatar instanceof AbstractClientPlayer player) || !Helper.isWerewolf(player)) return;
         Holder<WerewolfForm> form = getRenderForm(player);
         if (form.is(WerewolfForms.HUMAN.getKey())) {
-            if (humanTextures == null || humanTextures.isEmpty()) {
-                humanTextures = WerewolfEarsModel.getHumanTextures();
-            }
-            if (!humanTextures.isEmpty()) {
-                state.setRenderData(HUMAN_FORM_TEXTURE, humanTextures.get(WerewolfPlayer.get(player).getSkinType(WerewolfForms.HUMAN) % humanTextures.size()));
+            if (ModSkinAssets.HUMAN.getSkinCount() > 0) {
+                state.setRenderData(HUMAN_FORM_TEXTURE, ModSkinAssets.HUMAN.getTexture(WerewolfPlayer.get(player).getSkinType(WerewolfForms.HUMAN)));
             }
         } else if (WerewolvesModClient.services().playerRenderer() != null) {
             state.setRenderData(WEREWOLF_PLAYER, WerewolvesModClient.services().playerRenderer().extract(player, form, state.partialTick));
         }
-    }
-
-    public static void clearCaches() {
-        humanTextures = null;
     }
 }

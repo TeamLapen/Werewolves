@@ -11,6 +11,7 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import de.teamlapen.werewolves.api.WerewolvesRegistries;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfFormTags;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -53,11 +54,11 @@ public class WerewolfFormArgument implements ArgumentType<Holder<WerewolfForm>> 
     }
 
     public static WerewolfFormArgument transformedForms() {
-        return new WerewolfFormArgument(form -> form.value().isTransformed());
+        return new WerewolfFormArgument(form -> form.is(WerewolfFormTags.TRANSFORMED));
     }
 
     public static WerewolfFormArgument nonHumanForms() {
-        return new WerewolfFormArgument(form -> !form.value().isHumanLike());
+        return new WerewolfFormArgument(form -> !form.is(WerewolfFormTags.HUMAN_LIKE));
     }
 
     @SafeVarargs

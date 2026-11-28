@@ -4,8 +4,11 @@ import de.teamlapen.faction.client.gui.screens.AppearanceScreen;
 import de.teamlapen.faction.client.gui.screens.ILastScreenProvider;
 import de.teamlapen.gui.components.DropdownWidget;
 import de.teamlapen.werewolves.WerewolvesMod;
+import de.teamlapen.werewolves.api.client.render.WerewolfSkinAsset;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
+import de.teamlapen.werewolves.client.WerewolvesModClient;
+import de.teamlapen.werewolves.client.core.ModPlayerRenderer;
 import de.teamlapen.werewolves.common.core.ModSkills;
 import de.teamlapen.werewolves.common.network.ServerboundWerewolfAppearancePacket;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
@@ -93,15 +96,18 @@ public class WerewolfPlayerAppearanceScreen extends AppearanceScreen<Player> {
             survival.setTooltip(notUnlocked);
         }
 
-        vertical.addChild(DropdownWidget.simple(0, 0)
-                .width(99)
-                .itemHeight(20)
-                .maxVisibleItems(5)
-                .initialSelection(this.skinType)
-                .onSelect(this::skin)
-                .onHover(this::hoverSkin)
-                .simpleItems(IntStream.range(0, this.activeForm.value().getSkinTypes()).mapToObj(type -> (Component) Component.translatable("text.werewolves.appearance.skin").append(" " + (type + 1))).toList())
-                .build());
+        int skinCount = getSkinCount();
+        if (skinCount > 0) {
+            vertical.addChild(DropdownWidget.simple(0, 0)
+                    .width(99)
+                    .itemHeight(20)
+                    .maxVisibleItems(5)
+                    .initialSelection(Math.floorMod(this.skinType, skinCount))
+                    .onSelect(this::skin)
+                    .onHover(this::hoverSkin)
+                    .simpleItems(IntStream.range(0, skinCount).mapToObj(type -> (Component) Component.translatable("text.werewolves.appearance.skin").append(" " + (type + 1))).toList())
+                    .build());
+        }
 
         if (!this.activeForm.is(WerewolfForms.HUMAN.getKey())) {
             vertical.addChild(DropdownWidget.simple(0, 0)
@@ -121,6 +127,15 @@ public class WerewolfPlayerAppearanceScreen extends AppearanceScreen<Player> {
         }
 
         return vertical;
+    }
+
+    /**
+     * @return the number of skins available for the active form, defined by its skin asset
+     */
+    private int getSkinCount() {
+        ModPlayerRenderer renderer = WerewolvesModClient.services().playerRenderer();
+        WerewolfSkinAsset asset = renderer != null ? renderer.getSkinAsset(this.activeForm) : null;
+        return asset != null ? asset.getSkinCount() : 0;
     }
 
     /**

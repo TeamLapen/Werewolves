@@ -2,6 +2,7 @@ package de.teamlapen.werewolves.common.world.entities.player;
 
 import de.teamlapen.faction.api.factions.skills.ISkillHandler;
 import de.teamlapen.werewolves.api.entities.player.IWerewolfPlayer;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfFormTags;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.api.items.ISilverItem;
 import de.teamlapen.werewolves.common.advancements.criterion.WerewolfActionCriterionTrigger;
@@ -73,7 +74,7 @@ public class ModPlayerEventHandler {
                 werewolf.getActionHandler().deactivateAction(ModActions.LEAP, false, true);
             }
 
-            if (werewolf.getForm().value().isTransformed() && werewolf.getSkillHandler().isSkillEnabled(ModSkills.JUMP)) {
+            if (werewolf.getForm().is(WerewolfFormTags.TRANSFORMED) && werewolf.getSkillHandler().isSkillEnabled(ModSkills.JUMP)) {
                 event.setDistance(event.getDistance() - 0.5f);
             }
 
@@ -92,10 +93,10 @@ public class ModPlayerEventHandler {
 
     @SubscribeEvent
     public void onJump(LivingEvent.LivingJumpEvent event) {
-        if (event.getEntity() instanceof Player) {
-            if (Helper.isWerewolf(((Player) event.getEntity()))) {
+        if (event.getEntity() instanceof Player player) {
+            if (Helper.isWerewolf(player)) {
                 LivingEntity entity = event.getEntity();
-                WerewolfPlayer werewolf = WerewolfPlayer.get(((Player) entity));
+                WerewolfPlayer werewolf = WerewolfPlayer.get(player);
                 if (werewolf.getSkillHandler().isSkillEnabled(ModSkills.WOLF_PAWN)) {
                     Vec3 motion = entity.getDeltaMovement().multiply(1.1, 1.2, 1.1);
                     entity.setDeltaMovement(motion);
@@ -112,7 +113,7 @@ public class ModPlayerEventHandler {
                     }
                 }
 
-                if (werewolf.getForm().value().isTransformed() && werewolf.getSkillHandler().isSkillEnabled(ModSkills.JUMP)) {
+                if (werewolf.getForm().is(WerewolfFormTags.TRANSFORMED) && werewolf.getSkillHandler().isSkillEnabled(ModSkills.JUMP)) {
                     entity.addDeltaMovement(new Vec3(0, 0.5 * 0.1,0));
                 }
             }
@@ -153,7 +154,7 @@ public class ModPlayerEventHandler {
         if (event.getEntity() instanceof Player player && Helper.isWerewolf(player)) {
             WerewolfPlayer werewolf = WerewolfPlayer.get(player);
             ISkillHandler<IWerewolfPlayer> skillHandler = werewolf.getSkillHandler();
-            if (event.getSource().is(ModDamageTypeTags.WEREWOLF_FUR_IMMUNE) && werewolf.getForm().value().isTransformed() && skillHandler.isSkillEnabled(ModSkills.WOLF_PAWN)) {
+            if (event.getSource().is(ModDamageTypeTags.WEREWOLF_FUR_IMMUNE) && werewolf.getForm().is(WerewolfFormTags.TRANSFORMED) && skillHandler.isSkillEnabled(ModSkills.WOLF_PAWN)) {
                 event.setCanceled(true);
             }
 
@@ -195,7 +196,7 @@ public class ModPlayerEventHandler {
 
     @SubscribeEvent
     public void onMountEvent(EntityMountEvent event) {
-        if (event.isMounting() && event.getEntityMounting() instanceof Player player && WerewolfPlayer.get(player).getForm().value().isHumanLike()) {
+        if (event.isMounting() && event.getEntityMounting() instanceof Player player && WerewolfPlayer.get(player).getForm().is(WerewolfFormTags.HUMAN_LIKE)) {
             event.setCanceled(true);
             ((Player) event.getEntityMounting()).sendOverlayMessage(Component.translatable("text.werewolves.nomount.transformed"));
         }
@@ -205,7 +206,7 @@ public class ModPlayerEventHandler {
     public void isCorrectToolForDrop(PlayerEvent.HarvestCheck event) {
         if(!event.canHarvest() && Helper.isWerewolf(event.getEntity())) {
             WerewolfPlayer werewolf = WerewolfPlayer.get(event.getEntity());
-            if (werewolf.getForm().value().isTransformed()) {
+            if (werewolf.getForm().is(WerewolfFormTags.TRANSFORMED)) {
                 event.setCanHarvest(event.getEntity().getMainHandItem().isEmpty() && werewolf.getDigDropTier().map(tier -> !event.getTargetBlock().is(tier.invalidBlocks())).orElse(false)
                         && (event.getTargetBlock().is(BlockTags.MINEABLE_WITH_PICKAXE)
                         || event.getTargetBlock().is(BlockTags.MINEABLE_WITH_SHOVEL)
