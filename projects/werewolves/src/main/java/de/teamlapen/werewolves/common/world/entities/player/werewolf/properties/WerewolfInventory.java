@@ -32,6 +32,13 @@ public class WerewolfInventory extends PropertyParentSync {
     }
 
     /**
+     * @return the stored armor of the given form. Creates an empty inventory if the form has none yet, e.g. because it was missing in the loaded data
+     */
+    private List<ItemStack> getInventory(Holder<WerewolfForm> form) {
+        return this.inventories.computeIfAbsent(form, f -> NonNullList.withSize(4, ItemStack.EMPTY));
+    }
+
+    /**
      * Stores the currently worn armor for {@code from} and equips the stored armor of {@code to}.
      * <p>
      * With the {@link ModSkills#WEAR_ARMOR} skill, armor is carried between {@link WerewolfForms#NONE} and the human-like
@@ -46,7 +53,7 @@ public class WerewolfInventory extends PropertyParentSync {
         List<ItemStack> armor = new ArmorView(werewolf.asEntity());
         this.inventories.put(from, new ArrayList<>(armor));
         armor.clear();
-        List<ItemStack> itemStacks = this.inventories.get(to);
+        List<ItemStack> itemStacks = getInventory(to);
         if (werewolf.getSkillHandler().isSkillEnabled(ModSkills.WEAR_ARMOR) && itemStacks.stream().allMatch(ItemStack::isEmpty)) {
             Holder<WerewolfForm> source = null;
             if (!to.is(WerewolfForms.NONE.getKey()) && to.value().isHumanLike()) {
@@ -54,8 +61,8 @@ public class WerewolfInventory extends PropertyParentSync {
             } else if (to.is(WerewolfForms.NONE.getKey()) && from.value().isHumanLike()) {
                 source = from;
             }
-            if (source != null && werewolf.canWearArmor(to, this.inventories.get(source))) {
-                itemStacks = this.inventories.get(source);
+            if (source != null && werewolf.canWearArmor(to, getInventory(source))) {
+                itemStacks = getInventory(source);
                 this.inventories.put(source, NonNullList.withSize(4, ItemStack.EMPTY));
             }
         }
@@ -80,7 +87,7 @@ public class WerewolfInventory extends PropertyParentSync {
 
     public void dropFormEquipment(Holder<WerewolfForm> form) {
         Player player = this.werewolf.asEntity();
-        List<ItemStack> list = this.inventories.get(form);
+        List<ItemStack> list = getInventory(form);
         for (int i = 0; i < list.size(); i++) {
             ItemStack stack = list.get(i);
             if (!stack.isEmpty()) {
@@ -103,12 +110,13 @@ public class WerewolfInventory extends PropertyParentSync {
      * <p>
      * Existing lists are updated in place where possible, because the list of the current form may be the
      * player's armor list itself (see {@link #swapArmorItems}). Incoming lists are never stored directly,
-     * as codec-decoded lists are immutable.
+     * as codec-decoded lists are immutable. Forms missing in {@code newInventories} keep their current list,
+     * so a form never loses its inventory (and the worn armor is never cleared) because of incomplete data.
      *
      * @return whether anything changed
      */
     private boolean updateInventories(Map<Holder<WerewolfForm>, List<ItemStack>> newInventories) {
-        boolean changed = this.inventories.keySet().retainAll(newInventories.keySet());
+        boolean changed = false;
         for (Map.Entry<Holder<WerewolfForm>, List<ItemStack>> entry : newInventories.entrySet()) {
             List<ItemStack> newList = entry.getValue();
             List<ItemStack> oldList = this.inventories.get(entry.getKey());
