@@ -7,6 +7,7 @@ import de.teamlapen.faction.api.factions.skills.ISkillTree;
 import de.teamlapen.faction.api.factions.tasks.Task;
 import de.teamlapen.faction.api.tags.FactionRefinementSetTags;
 import de.teamlapen.faction.api.tags.FactionSkillTreeTags;
+import de.teamlapen.faction.api.tags.FactionTags;
 import de.teamlapen.faction.common.tags.FactionEffectTags;
 import de.teamlapen.faction.common.tags.FactionPoiTypeTags;
 import de.teamlapen.faction.common.tags.FactionProfessionTags;
@@ -476,6 +477,7 @@ public class ModTagsProvider {
         protected void addTags(HolderLookup.Provider pProvider) {
             this.tag(ModFactionsTags.IS_WEREWOLF).add(ModFactions.WEREWOLF.getRawKey());
             this.tag(ModFactionsTags.WEREWOLF_MINION_TARGETS);
+            this.tag(FactionTags.ALL_FACTIONS).addTag(ModFactionsTags.IS_WEREWOLF);
         }
     }
 
