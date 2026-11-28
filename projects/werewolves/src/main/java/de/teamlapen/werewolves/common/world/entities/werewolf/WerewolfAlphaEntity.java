@@ -1,19 +1,18 @@
 package de.teamlapen.werewolves.common.world.entities.werewolf;
 
+import de.teamlapen.faction.api.factions.IFactionPredicate;
+import de.teamlapen.faction.common.factions.FactionPlayerHandler;
+import de.teamlapen.faction.common.world.entities.goals.LookAtClosestVisibleGoal;
 import de.teamlapen.library.api.difficulty.Difficulty;
 import de.teamlapen.library.api.difficulty.IAdjustableLevel;
 import de.teamlapen.werewolves.api.entities.werewolf.IWerewolfAlpha;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.common.config.EntityProperties;
 import de.teamlapen.werewolves.common.core.ModBiomes;
 import de.teamlapen.werewolves.common.core.ModSounds;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.damagesource.DamageSource;
-import de.teamlapen.faction.api.factions.IFactionPredicate;
-import de.teamlapen.faction.common.factions.FactionPlayerHandler;
-import de.teamlapen.faction.common.world.entities.goals.LookAtClosestVisibleGoal;
-import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -22,15 +21,18 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 import javax.annotation.Nullable;
@@ -208,30 +210,30 @@ public class WerewolfAlphaEntity extends WerewolfBaseEntity implements IWerewolf
     }
 
     @Override
-    public WerewolfForm getForm() {
-        return WerewolfForm.BEAST4L;
+    public Holder<WerewolfForm> getForm() {
+        return WerewolfForms.BEAST4L;
     }
 
     @Override
-    public int getSkinType(@Nullable WerewolfForm form) {
+    public int getSkinType(@Nullable Holder<WerewolfForm> form) {
         return this.getId();
     }
 
     @Override
-    public int getEyeType(@Nullable WerewolfForm form) {
+    public int getEyeType(@Nullable Holder<WerewolfForm> form) {
         return 0;
     }
 
     @Override
-    public void setSkinType(@Nullable WerewolfForm form, int skinType) {
+    public void setSkinType(@Nullable Holder<WerewolfForm> form, int skinType) {
     }
 
     @Override
-    public void setEyeType(@Nullable WerewolfForm form, int eyeType) {
+    public void setEyeType(@Nullable Holder<WerewolfForm> form, int eyeType) {
     }
 
     @Override
-    public boolean hasGlowingEyes(WerewolfForm form) {
+    public boolean hasGlowingEyes(Holder<WerewolfForm> form) {
         return true;
     }
 

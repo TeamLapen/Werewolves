@@ -3,13 +3,14 @@ package de.teamlapen.werewolves.common.network;
 import de.teamlapen.werewolves.api.WIdentifier;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
 import de.teamlapen.werewolves.util.CodecExtensions;
+import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import org.jetbrains.annotations.NotNull;
 
-public record ServerboundWerewolfAppearancePacket(int entityId, String name, WerewolfForm form, int... data) implements CustomPacketPayload {
+public record ServerboundWerewolfAppearancePacket(int entityId, String name, Holder<WerewolfForm> form, int... data) implements CustomPacketPayload {
 
     public static final Type<ServerboundWerewolfAppearancePacket> TYPE = new Type<>(WIdentifier.mod("werewolf_appearance"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundWerewolfAppearancePacket> CODEC = StreamCodec.composite(

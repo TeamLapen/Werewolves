@@ -5,6 +5,7 @@ import de.teamlapen.faction.client.gui.screens.ILastScreenProvider;
 import de.teamlapen.gui.components.DropdownWidget;
 import de.teamlapen.werewolves.WerewolvesMod;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.common.core.ModSkills;
 import de.teamlapen.werewolves.common.network.ServerboundWerewolfAppearancePacket;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
@@ -16,6 +17,7 @@ import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.layouts.LinearLayout;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
@@ -32,7 +34,7 @@ public class WerewolfPlayerAppearanceScreen extends AppearanceScreen<Player> {
     @Nullable
     private final ILastScreenProvider backScreen;
 
-    private final WerewolfForm activeForm;
+    private final Holder<WerewolfForm> activeForm;
     private int skinType;
     private int eyeType;
     private boolean glowingEyes;
@@ -40,11 +42,11 @@ public class WerewolfPlayerAppearanceScreen extends AppearanceScreen<Player> {
     private boolean renderForm;
 
     public WerewolfPlayerAppearanceScreen(@Nullable ILastScreenProvider backScreen) {
-        this(backScreen, WerewolfForm.HUMAN);
+        this(backScreen, WerewolfForms.HUMAN);
     }
 
     @SuppressWarnings("DataFlowIssue")
-    public WerewolfPlayerAppearanceScreen(@Nullable ILastScreenProvider backScreen, WerewolfForm form) {
+    public WerewolfPlayerAppearanceScreen(@Nullable ILastScreenProvider backScreen, Holder<WerewolfForm> form) {
         super(NAME, Minecraft.getInstance().player, backScreen);
         this.backScreen = backScreen;
         this.werewolf = WerewolfPlayer.get(Minecraft.getInstance().player);
@@ -78,15 +80,15 @@ public class WerewolfPlayerAppearanceScreen extends AppearanceScreen<Player> {
         boolean survivalUnlocked = this.werewolf.getSkillHandler().isSkillEnabled(ModSkills.SURVIVAL_FORM);
 
         LinearLayout forms = vertical.addChild(LinearLayout.horizontal());
-        Button human = forms.addChild(new ExtendedButton(0, 0, 40, 20, WerewolfForm.HUMAN.getTextComponent(), (button) -> switchToForm(WerewolfForm.HUMAN)));
-        human.active = this.activeForm != WerewolfForm.HUMAN;
-        Button beast = forms.addChild(new ExtendedButton(0, 0, 40, 20, WerewolfForm.BEAST.getTextComponent(), (button) -> switchToForm(WerewolfForm.BEAST)));
-        beast.active = beastUnlocked && this.activeForm != WerewolfForm.BEAST;
+        Button human = forms.addChild(new ExtendedButton(0, 0, 40, 20, WerewolfForms.HUMAN.value().getTextComponent(), (button) -> switchToForm(WerewolfForms.HUMAN)));
+        human.active = !this.activeForm.is(WerewolfForms.HUMAN.getKey());
+        Button beast = forms.addChild(new ExtendedButton(0, 0, 40, 20, WerewolfForms.BEAST.value().getTextComponent(), (button) -> switchToForm(WerewolfForms.BEAST)));
+        beast.active = beastUnlocked && !this.activeForm.is(WerewolfForms.BEAST.getKey());
         if (!beastUnlocked) {
             beast.setTooltip(notUnlocked);
         }
-        Button survival = forms.addChild(new ExtendedButton(0, 0, 55, 20, WerewolfForm.SURVIVALIST.getTextComponent(), (button) -> switchToForm(WerewolfForm.SURVIVALIST)));
-        survival.active = survivalUnlocked && this.activeForm != WerewolfForm.SURVIVALIST;
+        Button survival = forms.addChild(new ExtendedButton(0, 0, 55, 20, WerewolfForms.SURVIVALIST.value().getTextComponent(), (button) -> switchToForm(WerewolfForms.SURVIVALIST)));
+        survival.active = survivalUnlocked && !this.activeForm.is(WerewolfForms.SURVIVALIST.getKey());
         if (!survivalUnlocked) {
             survival.setTooltip(notUnlocked);
         }
@@ -98,10 +100,10 @@ public class WerewolfPlayerAppearanceScreen extends AppearanceScreen<Player> {
                 .initialSelection(this.skinType)
                 .onSelect(this::skin)
                 .onHover(this::hoverSkin)
-                .simpleItems(IntStream.range(0, this.activeForm.getSkinTypes()).mapToObj(type -> (Component) Component.translatable("text.werewolves.appearance.skin").append(" " + (type + 1))).toList())
+                .simpleItems(IntStream.range(0, this.activeForm.value().getSkinTypes()).mapToObj(type -> (Component) Component.translatable("text.werewolves.appearance.skin").append(" " + (type + 1))).toList())
                 .build());
 
-        if (this.activeForm != WerewolfForm.HUMAN) {
+        if (!this.activeForm.is(WerewolfForms.HUMAN.getKey())) {
             vertical.addChild(DropdownWidget.simple(0, 0)
                     .width(99)
                     .itemHeight(20)
@@ -124,8 +126,8 @@ public class WerewolfPlayerAppearanceScreen extends AppearanceScreen<Player> {
     /**
      * Reopens the screen for the given form. The changes of the current form are sent to the server in {@link #removed()}
      */
-    private void switchToForm(WerewolfForm form) {
-        if (form == this.activeForm) return;
+    private void switchToForm(Holder<WerewolfForm> form) {
+        if (form.equals(this.activeForm)) return;
         Minecraft.getInstance().setScreen(new WerewolfPlayerAppearanceScreen(this.backScreen, form));
     }
 
@@ -143,7 +145,7 @@ public class WerewolfPlayerAppearanceScreen extends AppearanceScreen<Player> {
         return renderForm;
     }
 
-    public WerewolfForm getActiveForm() {
+    public Holder<WerewolfForm> getActiveForm() {
         return this.activeForm;
     }
 

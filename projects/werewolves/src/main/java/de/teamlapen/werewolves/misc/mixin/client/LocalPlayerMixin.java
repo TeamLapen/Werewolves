@@ -1,7 +1,7 @@
 package de.teamlapen.werewolves.misc.mixin.client;
 
 import com.mojang.authlib.GameProfile;
-import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.common.core.ModSkills;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -29,7 +29,7 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer {
         if (!isControlledCamera()) return;
         if (!this.isAlive()) return;
         WerewolfPlayer werewolf = WerewolfPlayer.get(this);
-        if (werewolf.getForm() == WerewolfForm.SURVIVALIST && werewolf.getSkillHandler().isSkillEnabled(ModSkills.CLIMBER)) {
+        if (werewolf.getForm().is(WerewolfForms.SURVIVALIST.getKey()) && werewolf.getSkillHandler().isSkillEnabled(ModSkills.CLIMBER)) {
             this.autoJumpEnabled = false;
         }
     }

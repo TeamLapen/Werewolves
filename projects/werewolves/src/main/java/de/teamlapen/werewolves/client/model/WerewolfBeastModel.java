@@ -1,15 +1,13 @@
 package de.teamlapen.werewolves.client.model;
 
-import net.minecraft.resources.Identifier;
-
-import de.teamlapen.werewolves.client.renderer.entities.WerewolfRenderState;
-
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.teamlapen.werewolves.api.WIdentifier;
-import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
+import de.teamlapen.werewolves.client.renderer.entities.WerewolfRenderState;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import org.jetbrains.annotations.NotNull;
@@ -319,8 +317,8 @@ public class WerewolfBeastModel extends WerewolfBaseModel {
     @Nonnull
     public static List<Identifier> getBeastTextures() {
         List<Identifier> locs = getTextures("textures/entity/werewolf/beast");
-        if (locs.size() < WerewolfForm.BEAST.getSkinTypes()) {
-            for (int i = locs.size(); i < WerewolfForm.BEAST.getSkinTypes(); i++) {
+        if (locs.size() < WerewolfForms.BEAST.value().getSkinTypes()) {
+            for (int i = locs.size(); i < WerewolfForms.BEAST.value().getSkinTypes(); i++) {
                 Identifier s = WIdentifier.mod("textures/entity/werewolf/beast/beast_" + i + ".png");
                 locs.add(s);
             }

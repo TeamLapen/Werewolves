@@ -1,13 +1,11 @@
 package de.teamlapen.werewolves.misc.mixin.entity;
 
-import de.teamlapen.werewolves.api.entities.werewolf.IVillagerTransformable;
-import de.teamlapen.werewolves.api.entities.werewolf.TransformType;
-import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
-import de.teamlapen.werewolves.api.entities.werewolf.WerewolfTransformable;
+import de.teamlapen.werewolves.api.entities.werewolf.*;
 import de.teamlapen.werewolves.common.core.ModEntities;
 import de.teamlapen.werewolves.common.world.attachments.WerewolfVillagerAttachment;
 import de.teamlapen.werewolves.common.world.entities.werewolf.BasicWerewolfEntity;
 import de.teamlapen.werewolves.util.Helper;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -36,8 +34,8 @@ public abstract class MixinVillagerEntity extends AbstractVillager implements IV
 
     @Override
     public BasicWerewolfEntity _transformToWerewolf() {
-        WerewolfForm form = getForm();
-        EntityType<? extends BasicWerewolfEntity> type = form == WerewolfForm.BEAST ? ModEntities.WEREWOLF_BEAST.get() : ModEntities.WEREWOLF_SURVIVALIST.get();
+        Holder<WerewolfForm> form = getForm();
+        EntityType<? extends BasicWerewolfEntity> type = form.is(WerewolfForms.BEAST.getKey()) ? ModEntities.WEREWOLF_BEAST.get() : ModEntities.WEREWOLF_SURVIVALIST.get();
         BasicWerewolfEntity entity = WerewolfTransformable.copyData(type, this);
         entity.setSkinType(form, getSkinType(form));
         entity.setSourceEntity(this);
@@ -98,31 +96,31 @@ public abstract class MixinVillagerEntity extends AbstractVillager implements IV
 
     @Nonnull
     @Override
-    public WerewolfForm getForm() {
-        return WerewolfVillagerAttachment.getOpt((Villager) (Object) this).map(WerewolfVillagerAttachment::getForm).orElse(WerewolfForm.BEAST);
+    public Holder<WerewolfForm> getForm() {
+        return WerewolfVillagerAttachment.getOpt((Villager) (Object) this).map(WerewolfVillagerAttachment::getForm).orElse(WerewolfForms.BEAST);
     }
 
     @Override
-    public int getSkinType(@Nullable WerewolfForm form) {
+    public int getSkinType(@Nullable Holder<WerewolfForm> form) {
         return werewolves$data().getOrCreateSkinType(this.getRandom());
     }
 
     @Override
-    public int getEyeType(@Nullable WerewolfForm form) {
+    public int getEyeType(@Nullable Holder<WerewolfForm> form) {
         return 0;
     }
 
     @Override
-    public void setSkinType(@Nullable WerewolfForm form, int skinType) {
+    public void setSkinType(@Nullable Holder<WerewolfForm> form, int skinType) {
         werewolves$data().setSkinType(skinType);
     }
 
     @Override
-    public void setEyeType(@Nullable WerewolfForm form, int eyeType) {
+    public void setEyeType(@Nullable Holder<WerewolfForm> form, int eyeType) {
     }
 
     @Override
-    public boolean hasGlowingEyes(WerewolfForm form) {
+    public boolean hasGlowingEyes(Holder<WerewolfForm> form) {
         return false;
     }
 

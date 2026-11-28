@@ -1,59 +1,54 @@
 package de.teamlapen.werewolves.api.entities.werewolf;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.Keyable;
-import io.netty.buffer.ByteBuf;
+import de.teamlapen.werewolves.api.WReference;
+import de.teamlapen.werewolves.api.WerewolvesRegistries;
+import net.minecraft.core.Holder;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import java.util.*;
-import java.util.stream.Stream;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
 
+/**
+ * A form a werewolf can take. Registered in {@link WerewolvesRegistries#WEREWOLF_FORM}.
+ * <p>
+ * Werewolves own forms can be accessed through {@link WerewolfForms}
+ */
 public class WerewolfForm {
-    private static final Map<String, WerewolfForm> REGISTRY = new HashMap<>();
-    public static final Codec<WerewolfForm> CODEC = Codec.STRING.xmap(WerewolfForm::getForm, WerewolfForm::getName);
-    public static final Keyable FORM_KEYS = new Keyable() {
-        @Override
-        public <T> Stream<T> keys(DynamicOps<T> ops) {
-            return REGISTRY.keySet().stream().map(ops::createString);
-        }
-    };
-    public static final StreamCodec<ByteBuf, WerewolfForm> STREAM_CODEC = ByteBufCodecs.STRING_UTF8.map(REGISTRY::get, WerewolfForm::getName);
-    public static final WerewolfForm NONE = new WerewolfForm("none", null, true, false, 0, 0F, true, 0);
-    public static final WerewolfForm HUMAN = new WerewolfForm("human", null, true, true, 3, 0.05F, true, 0.16f);
-    public static final WerewolfForm BEAST = new WerewolfForm("beast", WerewolfSize.BEAST, false, true, 11, 0.2F, true, 0.32f);
-    public static final WerewolfForm BEAST4L = new WerewolfForm("beast4l", WerewolfSize.BEAST, false, true, 11, 0.3F, false, 0.32f);
-    public static final WerewolfForm SURVIVALIST = new WerewolfForm("survivalist", WerewolfSize.SURVIVAL, false, true, 11, 0.4F, false, 0.8f);
 
-    private final String name;
-    @Nullable
+    public static final Codec<Holder<WerewolfForm>> CODEC = Codec.lazyInitialized(() -> WerewolvesRegistries.WEREWOLF_FORM.get().holderByNameCodec());
+    public static final StreamCodec<RegistryFriendlyByteBuf, Holder<WerewolfForm>> STREAM_CODEC = ByteBufCodecs.holderRegistry(WerewolvesRegistries.Keys.WEREWOLF_FORM);
+
+    /**
+     * Parses a form identifier. Identifiers without a namespace are treated as werewolves identifiers
+     */
+    public static @Nullable Identifier parseId(String id) {
+        return Identifier.tryParse(id.indexOf(':') >= 0 ? id : WReference.MODID + ":" + id);
+    }
+
     private final Map<Pose, EntityDimensions> sizeMap;
     private final boolean humanLike;
     private final boolean transformed;
     private final int skinTypes;
-    private final Component textComponent;
     private final float damageReduction;
     private final boolean hasArms;
     private final float leapModifier;
+    private @Nullable String translationKey;
 
-    WerewolfForm(String name, @Nullable Map<Pose, EntityDimensions> sizeMap, boolean humanLike, boolean transformed, int skinTypes, float damageReduction, boolean hasArms, float leapModifier) {
-        if (REGISTRY.containsKey(name)) throw new IllegalStateException("this name already exists");
-        REGISTRY.put(name, this);
-        if (sizeMap == null) {
-            sizeMap = new HashMap<>();
-        }
-        this.name = name;
-        this.sizeMap = sizeMap;
+    public WerewolfForm(@Nullable Map<Pose, EntityDimensions> sizeMap, boolean humanLike, boolean transformed, int skinTypes, float damageReduction, boolean hasArms, float leapModifier) {
+        this.sizeMap = sizeMap == null ? new HashMap<>() : sizeMap;
         this.humanLike = humanLike;
         this.transformed = transformed;
         this.skinTypes = skinTypes;
-        this.textComponent = Component.translatable("form.werewolves." + name);
         this.damageReduction = damageReduction;
         this.hasArms = hasArms;
         this.leapModifier = leapModifier;
@@ -67,40 +62,34 @@ public class WerewolfForm {
         return transformed;
     }
 
+    public boolean hasArms() {
+        return hasArms;
+    }
+
     /**
-     * first value is the percentage reduction and second is max damage reduction
+     * @return the percentage of damage that is reduced in this form
      */
     public float getDamageReduction() {
         return damageReduction;
     }
 
-    @Nonnull
-    public String getName() {
-        return name;
+    public Optional<EntityDimensions> getSize(Pose pose) {
+        return Optional.ofNullable(this.sizeMap.getOrDefault(pose, this.sizeMap.get(Pose.STANDING)));
     }
 
-    public Optional<EntityDimensions> getSize(Pose pose) {
-        if (sizeMap != null) {
-            return Optional.ofNullable(this.sizeMap.getOrDefault(pose, this.sizeMap.get(Pose.STANDING)));
-        } else {
-            return Optional.empty();
+    public String getTranslationKey() {
+        if (this.translationKey == null) {
+            this.translationKey = Util.makeDescriptionId("form", WerewolvesRegistries.WEREWOLF_FORM.get().getKey(this));
         }
+        return this.translationKey;
     }
 
     public Component getTextComponent() {
-        return textComponent.plainCopy();
+        return Component.translatable(getTranslationKey());
     }
 
     public int getSkinTypes() {
         return skinTypes;
-    }
-
-    public static WerewolfForm getForm(String name) {
-        return REGISTRY.get(name);
-    }
-
-    public static Collection<WerewolfForm> getAllForms() {
-        return new ArrayList<>(REGISTRY.values());
     }
 
     public float getLeapModifier() {

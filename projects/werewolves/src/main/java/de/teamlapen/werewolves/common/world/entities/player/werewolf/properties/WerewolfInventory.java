@@ -1,14 +1,16 @@
 package de.teamlapen.werewolves.common.world.entities.player.werewolf.properties;
 
-import net.minecraft.world.entity.EquipmentSlot;
-
 import com.mojang.serialization.Codec;
 import de.teamlapen.sync.PropertyParentSync;
 import de.teamlapen.werewolves.api.WIdentifier;
+import de.teamlapen.werewolves.api.WerewolvesRegistries;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.common.core.ModSkills;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
+import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -17,39 +19,39 @@ import java.util.*;
 public class WerewolfInventory extends PropertyParentSync {
 
     private final WerewolfPlayer werewolf;
-    private final Map<WerewolfForm, List<ItemStack>> inventories;
+    private final Map<Holder<WerewolfForm>, List<ItemStack>> inventories;
 
-    private static final Codec<Map<WerewolfForm, List<ItemStack>>> INVENTORY_CODEC = Codec.simpleMap(WerewolfForm.CODEC, Codec.list(ItemStack.OPTIONAL_CODEC), WerewolfForm.FORM_KEYS).codec();
+    private static final Codec<Map<Holder<WerewolfForm>, List<ItemStack>>> INVENTORY_CODEC = Codec.unboundedMap(WerewolfForm.CODEC, Codec.list(ItemStack.OPTIONAL_CODEC));
 
     public WerewolfInventory(WerewolfPlayer werewolf) {
         super(werewolf);
         this.werewolf = werewolf;
-        Map<WerewolfForm, List<ItemStack>> inventories = new HashMap<>();
-        WerewolfForm.getAllForms().forEach(form -> inventories.put(form, NonNullList.withSize(4, ItemStack.EMPTY)));
+        Map<Holder<WerewolfForm>, List<ItemStack>> inventories = new HashMap<>();
+        WerewolvesRegistries.WEREWOLF_FORM.get().listElements().forEach(form -> inventories.put(form, NonNullList.withSize(4, ItemStack.EMPTY)));
         this.inventories = inventories;
     }
 
     /**
      * Stores the currently worn armor for {@code from} and equips the stored armor of {@code to}.
      * <p>
-     * With the {@link ModSkills#WEAR_ARMOR} skill, armor is carried between {@link WerewolfForm#NONE} and the human-like
+     * With the {@link ModSkills#WEAR_ARMOR} skill, armor is carried between {@link WerewolfForms#NONE} and the human-like
      * transformed forms if the target form has no armor of its own:
      * <ul>
-     *     <li>switching to a human-like transformed form takes the armor stored for {@link WerewolfForm#NONE}</li>
-     *     <li>switching from a human-like transformed form to {@link WerewolfForm#NONE} keeps the worn armor</li>
+     *     <li>switching to a human-like transformed form takes the armor stored for {@link WerewolfForms#NONE}</li>
+     *     <li>switching from a human-like transformed form to {@link WerewolfForms#NONE} keeps the worn armor</li>
      * </ul>
      * The carried armor is moved, so it is never stored for two forms at once.
      */
-    public void swapArmorItems(WerewolfForm from, WerewolfForm to) {
+    public void swapArmorItems(Holder<WerewolfForm> from, Holder<WerewolfForm> to) {
         List<ItemStack> armor = new ArmorView(werewolf.asEntity());
         this.inventories.put(from, new ArrayList<>(armor));
         armor.clear();
         List<ItemStack> itemStacks = this.inventories.get(to);
         if (werewolf.getSkillHandler().isSkillEnabled(ModSkills.WEAR_ARMOR) && itemStacks.stream().allMatch(ItemStack::isEmpty)) {
-            WerewolfForm source = null;
-            if (to != WerewolfForm.NONE && to.isHumanLike()) {
-                source = WerewolfForm.NONE;
-            } else if (to == WerewolfForm.NONE && from.isHumanLike()) {
+            Holder<WerewolfForm> source = null;
+            if (!to.is(WerewolfForms.NONE.getKey()) && to.value().isHumanLike()) {
+                source = WerewolfForms.NONE;
+            } else if (to.is(WerewolfForms.NONE.getKey()) && from.value().isHumanLike()) {
                 source = from;
             }
             if (source != null && werewolf.canWearArmor(to, this.inventories.get(source))) {
@@ -76,7 +78,7 @@ public class WerewolfInventory extends PropertyParentSync {
         }
     }
 
-    public void dropFormEquipment(WerewolfForm form) {
+    public void dropFormEquipment(Holder<WerewolfForm> form) {
         Player player = this.werewolf.asEntity();
         List<ItemStack> list = this.inventories.get(form);
         for (int i = 0; i < list.size(); i++) {
@@ -105,9 +107,9 @@ public class WerewolfInventory extends PropertyParentSync {
      *
      * @return whether anything changed
      */
-    private boolean updateInventories(Map<WerewolfForm, List<ItemStack>> newInventories) {
+    private boolean updateInventories(Map<Holder<WerewolfForm>, List<ItemStack>> newInventories) {
         boolean changed = this.inventories.keySet().retainAll(newInventories.keySet());
-        for (Map.Entry<WerewolfForm, List<ItemStack>> entry : newInventories.entrySet()) {
+        for (Map.Entry<Holder<WerewolfForm>, List<ItemStack>> entry : newInventories.entrySet()) {
             List<ItemStack> newList = entry.getValue();
             List<ItemStack> oldList = this.inventories.get(entry.getKey());
             if (oldList == null || oldList.size() != newList.size()) {

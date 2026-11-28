@@ -6,17 +6,18 @@ import de.teamlapen.sync.PropertyParentSync;
 import de.teamlapen.sync.PropertySync;
 import de.teamlapen.werewolves.api.WIdentifier;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import net.minecraft.core.Holder;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class Customization extends PropertyParentSync {
-    private final Map<WerewolfForm, Integer> eyeTypes = new HashMap<>();
-    private final Map<WerewolfForm, Integer> skinTypes = new HashMap<>();
-    private final Map<WerewolfForm, Boolean> glowingEyes = new HashMap<>();
+    private final Map<Holder<WerewolfForm>, Integer> eyeTypes = new HashMap<>();
+    private final Map<Holder<WerewolfForm>, Integer> skinTypes = new HashMap<>();
+    private final Map<Holder<WerewolfForm>, Boolean> glowingEyes = new HashMap<>();
 
-    private static final Codec<Map<WerewolfForm, Integer>> INT_TYPE_CODEC = Codec.simpleMap(WerewolfForm.CODEC, Codec.INT, WerewolfForm.FORM_KEYS).codec();
-    private static final Codec<Map<WerewolfForm, Boolean>> BOOL_TYPE_CODEC = Codec.simpleMap(WerewolfForm.CODEC, Codec.BOOL, WerewolfForm.FORM_KEYS).codec();
+    private static final Codec<Map<Holder<WerewolfForm>, Integer>> INT_TYPE_CODEC = Codec.unboundedMap(WerewolfForm.CODEC, Codec.INT);
+    private static final Codec<Map<Holder<WerewolfForm>, Boolean>> BOOL_TYPE_CODEC = Codec.unboundedMap(WerewolfForm.CODEC, Codec.BOOL);
 
     public Customization(PropertySync parent) {
         super(parent);
@@ -29,27 +30,27 @@ public class Customization extends PropertyParentSync {
         registerProperty(WIdentifier.mod("glowing_eyes")).map(BOOL_TYPE_CODEC).provider(() -> this.glowingEyes).commonLoader(x -> CollectionUtil.updateCollection(this.glowingEyes, x)).register();
     }
 
-    public int getEyeType(WerewolfForm form) {
+    public int getEyeType(Holder<WerewolfForm> form) {
         return Math.max(0, this.eyeTypes.getOrDefault(form, 0));
     }
 
-    public int getSkinType(WerewolfForm form) {
+    public int getSkinType(Holder<WerewolfForm> form) {
         return Math.max(0, this.skinTypes.getOrDefault(form, 0));
     }
 
-    public boolean hasGlowingEyes(WerewolfForm form) {
+    public boolean hasGlowingEyes(Holder<WerewolfForm> form) {
         return this.glowingEyes.getOrDefault(form, false);
     }
 
-    public void setEyeType(WerewolfForm form, int eyeType){
+    public void setEyeType(Holder<WerewolfForm> form, int eyeType){
         this.eyeTypes.put(form, eyeType);
     }
 
-    public void setSkinType(WerewolfForm form, int skinType){
+    public void setSkinType(Holder<WerewolfForm> form, int skinType){
         this.skinTypes.put(form, skinType);
     }
 
-    public void setGlowingEyes(WerewolfForm form, boolean glowingEyes){
+    public void setGlowingEyes(Holder<WerewolfForm> form, boolean glowingEyes){
         this.glowingEyes.put(form, glowingEyes);
     }
 }

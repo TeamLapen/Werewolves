@@ -11,6 +11,7 @@ import org.jetbrains.annotations.ApiStatus;
 public class ModRegistryManager extends Services {
 
     public static void setupRegistries(IEventBus bus) {
+        ModForms.register(bus);
         ModBlocks.register(bus);
         ModItems.register(bus);
         ModAttributes.register(bus);
@@ -37,6 +38,7 @@ public class ModRegistryManager extends Services {
 
     @Override
     public void registerModBus(IEventBus bus) {
+        bus.addListener(ModRegistries::registerRegistries);
         setupRegistries(bus);
         bus.addListener(ModBlockEntities::registerTileExtensions);
     }

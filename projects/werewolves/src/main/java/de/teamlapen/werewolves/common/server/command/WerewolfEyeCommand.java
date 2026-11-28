@@ -10,6 +10,7 @@ import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPla
 import de.teamlapen.werewolves.util.REFERENCE;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.player.Player;
 
 public class WerewolfEyeCommand extends BasicCommand {
@@ -23,7 +24,7 @@ public class WerewolfEyeCommand extends BasicCommand {
     }
 
     @SuppressWarnings("SameReturnValue")
-    private static int setEye(CommandContext<CommandSourceStack> context, Player playerEntity, int type, WerewolfForm form) {
+    private static int setEye(CommandContext<CommandSourceStack> context, Player playerEntity, int type, Holder<WerewolfForm> form) {
         WerewolfPlayer.get(playerEntity).setEyeType(form, type);
         return 0;
     }

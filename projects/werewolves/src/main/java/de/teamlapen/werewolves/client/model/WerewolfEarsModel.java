@@ -1,15 +1,14 @@
 package de.teamlapen.werewolves.client.model;
 
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-
 import de.teamlapen.werewolves.api.WIdentifier;
-import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.util.REFERENCE;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
 
 import javax.annotation.Nonnull;
@@ -84,8 +83,8 @@ public class WerewolfEarsModel<T extends HumanoidRenderState> extends HumanoidMo
     @Nonnull
     public static List<Identifier> getHumanTextures() {
         List<Identifier> locs = Minecraft.getInstance().getResourceManager().listResources("textures/entity/werewolf/human", s -> s.getPath().endsWith(".png")).keySet().stream().filter(r -> REFERENCE.MODID.equals(r.getNamespace())).collect(Collectors.toList());
-        if (locs.size() < WerewolfForm.HUMAN.getSkinTypes()) {
-            for (int i = 0; i < WerewolfForm.HUMAN.getSkinTypes(); i++) {
+        if (locs.size() < WerewolfForms.HUMAN.value().getSkinTypes()) {
+            for (int i = 0; i < WerewolfForms.HUMAN.value().getSkinTypes(); i++) {
                 Identifier s = WIdentifier.mod("textures/entity/werewolf/human/werewolf_ear_claws_" + i + ".png");
                 if (!locs.contains(s)) {
                     locs.add(s);

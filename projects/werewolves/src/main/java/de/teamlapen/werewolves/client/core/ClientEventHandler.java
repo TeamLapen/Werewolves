@@ -1,22 +1,20 @@
 package de.teamlapen.werewolves.client.core;
 
-import de.teamlapen.werewolves.client.renderer.entities.WerewolfRenderState;
-
-import de.teamlapen.werewolves.client.renderer.entities.WerewolfPlayerRenderer;
-
-import de.teamlapen.werewolves.client.WerewolvesModClient;
-
 import de.teamlapen.faction.client.gui.screens.FactionMenuScreen;
 import de.teamlapen.werewolves.api.client.gui.ScreenAccessor;
+import de.teamlapen.werewolves.client.WerewolvesModClient;
 import de.teamlapen.werewolves.client.gui.ExpBar;
+import de.teamlapen.werewolves.client.renderer.state.WerewolfFormRenderData;
+import de.teamlapen.werewolves.client.renderer.state.WerewolvesRenderStates;
 import de.teamlapen.werewolves.common.config.ModConfig;
-import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
 import de.teamlapen.werewolves.common.core.ModActions;
+import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
 import de.teamlapen.werewolves.util.FormHelper;
 import de.teamlapen.werewolves.util.Helper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.TriState;
@@ -67,19 +65,19 @@ public class ClientEventHandler {
 
     @SubscribeEvent
     public void onPlayerRender(RenderPlayerEvent.Pre<?> event) {
-        WerewolfRenderState werewolfState = WerewolfPlayerRenderer.getState(event.getRenderState());
+        WerewolfFormRenderData<?> werewolfData = event.getRenderState().getRenderData(WerewolvesRenderStates.WEREWOLF_PLAYER);
         ModPlayerRenderer renderer = WerewolvesModClient.services().playerRenderer();
-        if (werewolfState != null && renderer != null) {
+        if (werewolfData != null && renderer != null) {
             // The werewolf state is extracted directly from the entity, but screens like the inventory or appearance screen
             // adjust the rotation/scale of the player render state afterward to face the cursor. Mirror those values.
             AvatarRenderState playerState = event.getRenderState();
+            LivingEntityRenderState werewolfState = werewolfData.state();
             werewolfState.bodyRot = playerState.bodyRot;
             werewolfState.yRot = playerState.yRot;
             werewolfState.xRot = playerState.xRot;
             werewolfState.scale = playerState.scale;
-            if (renderer.submit(werewolfState, event.getPoseStack(), event.getSubmitNodeCollector())) {
-                event.setCanceled(true);
-            }
+            renderer.submit(werewolfData, event.getPoseStack(), event.getSubmitNodeCollector());
+            event.setCanceled(true);
         }
     }
 

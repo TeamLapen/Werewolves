@@ -1,54 +1,50 @@
 package de.teamlapen.werewolves.client.renderer.entities;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import de.teamlapen.werewolves.api.client.render.IWerewolfFormRenderer;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
 import de.teamlapen.werewolves.client.model.WerewolfBaseModel;
-import de.teamlapen.werewolves.client.renderer.state.WerewolvesRenderStates;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
-import de.teamlapen.werewolves.util.Helper;
-import de.teamlapen.werewolves.util.REFERENCE;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Renders a player in a non human like werewolf form
  */
-public abstract class WerewolfPlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, WerewolfRenderState, WerewolfBaseModel> {
+public abstract class WerewolfPlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, WerewolfRenderState, WerewolfBaseModel> implements IWerewolfFormRenderer<WerewolfRenderState> {
 
-    public static Optional<String> getWerewolfRenderer(AbstractClientPlayer player) {
-        if (Helper.isWerewolf(player)) {
-            WerewolfForm form = WerewolvesRenderStates.getRenderForm(player);
-            if (form == WerewolfForm.BEAST) {
-                return Optional.of(REFERENCE.MODID + ":beast");
-            } else if (form == WerewolfForm.SURVIVALIST) {
-                return Optional.of(REFERENCE.MODID + ":survivalist");
-            }
-        }
-        return Optional.empty();
-    }
-
-    private final WerewolfForm form;
+    private final Holder<WerewolfForm> form;
     private final List<Identifier> textures;
 
-    public WerewolfPlayerRenderer(EntityRendererProvider.Context context, WerewolfBaseModel model, float shadowRadius, WerewolfForm form, List<Identifier> textures) {
+    public WerewolfPlayerRenderer(EntityRendererProvider.Context context, WerewolfBaseModel model, float shadowRadius, Holder<WerewolfForm> form, List<Identifier> textures) {
         super(context, model, shadowRadius);
         this.form = form;
         this.textures = textures;
     }
 
-    public WerewolfForm getForm() {
+    public Holder<WerewolfForm> getForm() {
         return this.form;
+    }
+
+    @Override
+    public WerewolfRenderState extractFormRenderState(AbstractClientPlayer player, float partialTick) {
+        return createRenderState(player, partialTick);
+    }
+
+    @Override
+    public void submitForm(WerewolfRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
+        submit(state, poseStack, submitNodeCollector, camera);
     }
 
     @Override
@@ -72,13 +68,15 @@ public abstract class WerewolfPlayerRenderer extends LivingEntityRenderer<Abstra
         return state.texture;
     }
 
-    public void renderHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, AbstractClientPlayer player, HumanoidArm arm) {
+    @Override
+    public boolean renderHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, AbstractClientPlayer player, HumanoidArm arm) {
         ModelPart armPart = arm == HumanoidArm.RIGHT ? this.model.getRightArmModel() : this.model.getLeftArmModel();
-        if (armPart == null) return;
+        if (armPart == null) return false;
         this.model.resetPose();
         armPart.xRot = 0.0F;
         Identifier texture = getTexture(WerewolfPlayer.get(player).getSkinType(this.form));
         submitNodeCollector.submitModelPart(armPart, poseStack, RenderTypes.entitySolid(texture), lightCoords, OverlayTexture.NO_OVERLAY, null);
+        return true;
     }
 
     @Override
@@ -91,8 +89,4 @@ public abstract class WerewolfPlayerRenderer extends LivingEntityRenderer<Abstra
 
     protected abstract void setupSwimRotations(WerewolfRenderState state, PoseStack poseStack);
 
-    @Nullable
-    public static WerewolfRenderState getState(net.minecraft.client.renderer.entity.state.AvatarRenderState state) {
-        return state.getRenderData(WerewolvesRenderStates.WEREWOLF_PLAYER);
-    }
 }

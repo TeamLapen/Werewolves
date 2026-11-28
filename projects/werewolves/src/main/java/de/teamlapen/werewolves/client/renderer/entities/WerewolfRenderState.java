@@ -2,10 +2,12 @@ package de.teamlapen.werewolves.client.renderer.entities;
 
 import de.teamlapen.werewolves.api.entities.werewolf.IWerewolfDataholder;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
-import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -14,7 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
  */
 public class WerewolfRenderState extends HumanoidRenderState {
 
-    public WerewolfForm form = WerewolfForm.NONE;
+    public Holder<WerewolfForm> form = WerewolfForms.NONE;
     public Identifier texture = MissingTextureAtlasSprite.getLocation();
     public int skinType;
     public int eyeType;
@@ -25,7 +27,7 @@ public class WerewolfRenderState extends HumanoidRenderState {
      *
      * @param form the form that should be rendered. Data is extracted for this form
      */
-    public static void extract(LivingEntity entity, IWerewolfDataholder werewolf, WerewolfForm form, WerewolfRenderState state, float partialTicks, ItemModelResolver itemModelResolver) {
+    public static void extract(LivingEntity entity, IWerewolfDataholder werewolf, Holder<WerewolfForm> form, WerewolfRenderState state, float partialTicks, ItemModelResolver itemModelResolver) {
         HumanoidMobRenderer.extractHumanoidRenderState(entity, state, partialTicks, itemModelResolver);
         state.form = form;
         state.skinType = Math.max(0, werewolf.getSkinType(form));

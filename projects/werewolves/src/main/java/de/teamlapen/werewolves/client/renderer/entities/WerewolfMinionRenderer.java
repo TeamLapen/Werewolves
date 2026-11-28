@@ -5,6 +5,7 @@ import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
 import de.teamlapen.werewolves.common.world.entities.minion.WerewolfMinionEntity;
 import de.teamlapen.werewolves.util.REFERENCE;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.Holder;
 
 public class WerewolfMinionRenderer extends BaseWerewolfRenderer<WerewolfMinionEntity> {
 
@@ -18,11 +19,11 @@ public class WerewolfMinionRenderer extends BaseWerewolfRenderer<WerewolfMinionE
         matrixStack.scale(s, s, s);
     }
 
-    public int getSkinTextureCount(WerewolfForm form) {
+    public int getSkinTextureCount(Holder<WerewolfForm> form) {
         return this.getWrapper(form).textures().size();
     }
 
-    public int getEyeTextureCount(WerewolfForm form) {
+    public int getEyeTextureCount(Holder<WerewolfForm> form) {
         return REFERENCE.EYE_TYPE_COUNT;
     }
 }

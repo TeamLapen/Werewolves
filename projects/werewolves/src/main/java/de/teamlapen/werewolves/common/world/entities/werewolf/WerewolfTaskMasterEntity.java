@@ -6,6 +6,7 @@ import de.teamlapen.faction.common.world.entities.IDefaultTaskMasterEntity;
 import de.teamlapen.faction.common.world.entities.goals.LookAtClosestVisibleGoal;
 import de.teamlapen.faction.common.world.inventory.TaskBoardMenu;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.util.Helper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -168,30 +169,30 @@ public class WerewolfTaskMasterEntity extends WerewolfBaseEntity implements IDef
 
     @Nonnull
     @Override
-    public WerewolfForm getForm() {
-        return WerewolfForm.NONE;
+    public Holder<WerewolfForm> getForm() {
+        return WerewolfForms.NONE;
     }
 
     @Override
-    public int getSkinType(@Nullable WerewolfForm form) {
+    public int getSkinType(@Nullable Holder<WerewolfForm> form) {
         return 0;
     }
 
     @Override
-    public int getEyeType(@Nullable WerewolfForm form) {
+    public int getEyeType(@Nullable Holder<WerewolfForm> form) {
         return 0;
     }
 
     @Override
-    public void setSkinType(@Nullable WerewolfForm form, int skinType) {
+    public void setSkinType(@Nullable Holder<WerewolfForm> form, int skinType) {
     }
 
     @Override
-    public void setEyeType(@Nullable WerewolfForm form, int eyeType) {
+    public void setEyeType(@Nullable Holder<WerewolfForm> form, int eyeType) {
     }
 
     @Override
-    public boolean hasGlowingEyes(WerewolfForm form) {
+    public boolean hasGlowingEyes(Holder<WerewolfForm> form) {
         return false;
     }
 }

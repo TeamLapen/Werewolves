@@ -11,13 +11,15 @@ import de.teamlapen.faction.common.factions.minions.MinionEntity;
 import de.teamlapen.werewolves.WerewolvesMod;
 import de.teamlapen.werewolves.api.entities.werewolf.IWerewolf;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.common.core.ModDataComponents;
 import de.teamlapen.werewolves.common.core.ModFactions;
-import de.teamlapen.werewolves.common.tags.ModFactionsTags;
 import de.teamlapen.werewolves.common.server.command.arguments.WerewolfFormArgument;
+import de.teamlapen.werewolves.common.tags.ModFactionsTags;
 import de.teamlapen.werewolves.common.world.entities.werewolf.BasicWerewolfEntity;
 import de.teamlapen.werewolves.common.world.items.WerewolfMinionUpgradeItem;
 import de.teamlapen.werewolves.util.Helper;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -37,7 +39,7 @@ import org.jetbrains.annotations.Nullable;
 public class WerewolfMinionEntity extends MinionEntity implements IWerewolf {
 
     public static final MinionAppearance<Integer> EYE_TYPE = new MinionAppearance<>(ModDataComponents.MINION_EYES, 0, "eye", IntegerArgumentType.integer(0));
-    public static final MinionAppearance<WerewolfForm> FORM_TYPE = new MinionAppearance<>(ModDataComponents.WEREWOLF_FORM, WerewolfForm.BEAST, "form", WerewolfFormArgument.nonHumanForms());
+    public static final MinionAppearance<Holder<WerewolfForm>> FORM_TYPE = new MinionAppearance<>(ModDataComponents.WEREWOLF_FORM, WerewolfForms.BEAST, "form", WerewolfFormArgument.nonHumanForms());
     public static final MinionAppearance<Boolean> GLOWING_EYES_TYPE = new MinionAppearance<>(ModDataComponents.GLOWING_EYES, false, "glowingEyes", BoolArgumentType.bool());
 
     public static AttributeSupplier.Builder getAttributeBuilder() {
@@ -109,32 +111,32 @@ public class WerewolfMinionEntity extends MinionEntity implements IWerewolf {
     }
 
     @Override
-    public WerewolfForm getForm() {
+    public Holder<WerewolfForm> getForm() {
         return FORM_TYPE.currentValue(this, minionData);
     }
 
     @Override
-    public int getSkinType(@Nullable WerewolfForm form) {
+    public int getSkinType(@Nullable Holder<WerewolfForm> form) {
         return MinionAppearance.SKIN_TYPE.currentValue(this, minionData);
     }
 
     @Override
-    public int getEyeType(@Nullable WerewolfForm form) {
+    public int getEyeType(@Nullable Holder<WerewolfForm> form) {
         return EYE_TYPE.currentValue(this, minionData);
     }
 
     @Override
-    public void setSkinType(@Nullable WerewolfForm form, int skinType) {
+    public void setSkinType(@Nullable Holder<WerewolfForm> form, int skinType) {
         MinionAppearance.SKIN_TYPE.setValue(this, minionData, skinType);
     }
 
     @Override
-    public void setEyeType(@Nullable WerewolfForm form, int eyeType) {
+    public void setEyeType(@Nullable Holder<WerewolfForm> form, int eyeType) {
         EYE_TYPE.setValue(this, minionData, eyeType);
     }
 
     @Override
-    public boolean hasGlowingEyes(WerewolfForm form) {
+    public boolean hasGlowingEyes(Holder<WerewolfForm> form) {
         return GLOWING_EYES_TYPE.currentValue(this, minionData);
     }
 }
