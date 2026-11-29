@@ -1,6 +1,6 @@
 package de.teamlapen.werewolves.misc.mixin.client.modcompat.epicfight;
 
-import de.teamlapen.werewolves.client.renderer.entities.WerewolfPlayerRenderer;
+import de.teamlapen.werewolves.client.renderer.form.WerewolfFormRenderer;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -14,7 +14,7 @@ public class EpicFightRenderEngineMixin {
 
     @Inject(method = "renderLivingEvent", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/client/event/RenderLivingEvent$Pre;setCanceled(Z)V", shift = At.Shift.BEFORE), cancellable = true, remap = false)
     private static void cancelWerewolfPlayerRendering(RenderLivingEvent.Pre<?, ?, ?> event, CallbackInfo ci) {
-        if (event.getRenderer() instanceof WerewolfPlayerRenderer) {
+        if (event.getRenderer() instanceof WerewolfFormRenderer) {
             ci.cancel();
         }
     }

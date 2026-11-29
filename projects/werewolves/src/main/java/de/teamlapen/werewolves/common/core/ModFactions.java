@@ -23,8 +23,9 @@ import de.teamlapen.werewolves.api.WerewolvesFactions;
 import de.teamlapen.werewolves.api.entities.player.IWerewolfPlayer;
 import de.teamlapen.werewolves.common.tags.*;
 import de.teamlapen.werewolves.common.util.WerewolfVillage;
-import de.teamlapen.werewolves.util.WerewolfLordTitles;
+import de.teamlapen.werewolves.common.world.entities.minion.WerewolfMinionAppearances;
 import de.teamlapen.werewolves.util.REFERENCE;
+import de.teamlapen.werewolves.util.WerewolfLordTitles;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -55,7 +56,7 @@ public class ModFactions {
             .withEntityType(ModEntities.WEREWOLF_MINION)
             .withFaction(ModFactions.WEREWOLF)
             .withMinionStats(MinionStats.HEALTH_STATS, MinionStats.INVENTORY_STATS, MinionStats.ATTACK_DAMAGE_STATS, MinionStats.SPEED_STATS)
-            .withMinionAppearances(MinionAppearance.NAME_TYPE, MinionAppearance.SKIN_TYPE, MinionAppearance.MINION_SKIN, MinionAppearance.LORD_SKIN)
+            .withMinionAppearances(MinionAppearance.NAME_TYPE, WerewolfMinionAppearances.SKIN_TYPE, MinionAppearance.MINION_SKIN, MinionAppearance.LORD_SKIN)
             .withMaxLevel(6)));
 
     private static MinionData createMinionData(IFactionPlayer<?> player, IMinionEntry<?> entry, Holder<? extends ISkill<?>> statsIncreaseSkill) {

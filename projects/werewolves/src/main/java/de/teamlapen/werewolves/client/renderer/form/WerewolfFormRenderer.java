@@ -1,18 +1,21 @@
-package de.teamlapen.werewolves.client.renderer.entities;
+package de.teamlapen.werewolves.client.renderer.form;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.teamlapen.werewolves.api.client.render.IWerewolfFormRenderer;
 import de.teamlapen.werewolves.api.client.render.WerewolfSkinAsset;
+import de.teamlapen.werewolves.api.entities.werewolf.IWerewolfDataholder;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
 import de.teamlapen.werewolves.api.entities.werewolf.appearance.WerewolfAppearance;
 import de.teamlapen.werewolves.api.entities.werewolf.appearance.WerewolfAppearances;
 import de.teamlapen.werewolves.client.model.WerewolfBaseModel;
+import de.teamlapen.werewolves.client.renderer.entities.WerewolfRenderState;
 import de.teamlapen.werewolves.client.renderer.entities.layer.WerewolfFaceOverlayLayer;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -20,31 +23,30 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Renders a player in a non human like werewolf form
+ * Base renderer for werewolf forms with their own werewolf model. Renders players and werewolf entities.
  */
-public abstract class WerewolfPlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, WerewolfRenderState, WerewolfBaseModel> implements IWerewolfFormRenderer<WerewolfRenderState> {
+public abstract class WerewolfFormRenderer extends LivingEntityRenderer<LivingEntity, WerewolfRenderState, WerewolfBaseModel> implements IWerewolfFormRenderer<WerewolfRenderState> {
 
-    private final Holder<WerewolfForm> form;
     private final WerewolfSkinAsset skin;
     @Nullable
     private WerewolfSkinAsset eyes;
 
-    public WerewolfPlayerRenderer(EntityRendererProvider.Context context, WerewolfBaseModel model, float shadowRadius, Holder<WerewolfForm> form, WerewolfSkinAsset skin) {
+    public WerewolfFormRenderer(EntityRendererProvider.Context context, WerewolfBaseModel model, float shadowRadius, WerewolfSkinAsset skin) {
         super(context, model, shadowRadius);
-        this.form = form;
         this.skin = skin;
     }
 
-    public Holder<WerewolfForm> getForm() {
-        return this.form;
-    }
-
     @Override
-    public WerewolfRenderState extractFormRenderState(AbstractClientPlayer player, float partialTick) {
-        return createRenderState(player, partialTick);
+    public WerewolfRenderState extractFormRenderState(LivingEntity entity, IWerewolfDataholder werewolf, Holder<WerewolfForm> form, float partialTick) {
+        WerewolfRenderState state = createRenderState(entity, partialTick);
+        WerewolfRenderState.extractWerewolf(werewolf, form, state);
+        state.texture = getTexture(state.skinType);
+        return state;
     }
 
     @Override
@@ -58,10 +60,20 @@ public abstract class WerewolfPlayerRenderer extends LivingEntityRenderer<Abstra
     }
 
     @Override
-    public void extractRenderState(AbstractClientPlayer player, WerewolfRenderState state, float partialTicks) {
-        super.extractRenderState(player, state, partialTicks);
-        WerewolfRenderState.extract(player, WerewolfPlayer.get(player), this.form, state, partialTicks, this.itemModelResolver);
-        state.texture = getTexture(state.skinType);
+    public void extractRenderState(LivingEntity entity, WerewolfRenderState state, float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        HumanoidMobRenderer.extractHumanoidRenderState(entity, state, partialTicks, this.itemModelResolver);
+    }
+
+    /**
+     * Mobs only show their name like in {@link net.minecraft.client.renderer.entity.MobRenderer}, players like in {@link net.minecraft.client.renderer.entity.player.AvatarRenderer}
+     */
+    @Override
+    protected boolean shouldShowName(LivingEntity entity, double distanceToCameraSq) {
+        if (entity instanceof Mob mob) {
+            return super.shouldShowName(entity, distanceToCameraSq) && (mob.shouldShowName() || mob.hasCustomName() && mob == this.entityRenderDispatcher.crosshairPickEntity);
+        }
+        return super.shouldShowName(entity, distanceToCameraSq);
     }
 
     protected Identifier getTexture(int skinType) {
@@ -103,7 +115,8 @@ public abstract class WerewolfPlayerRenderer extends LivingEntityRenderer<Abstra
         if (armPart == null) return false;
         this.model.resetPose();
         armPart.xRot = 0.0F;
-        Identifier texture = getTexture(WerewolfPlayer.get(player).getAppearance(this.form, WerewolfAppearances.SKIN));
+        WerewolfPlayer werewolf = WerewolfPlayer.get(player);
+        Identifier texture = getTexture(werewolf.getAppearance(werewolf.getForm(), WerewolfAppearances.SKIN));
         submitNodeCollector.submitModelPart(armPart, poseStack, RenderTypes.entitySolid(texture), lightCoords, OverlayTexture.NO_OVERLAY, null);
         return true;
     }

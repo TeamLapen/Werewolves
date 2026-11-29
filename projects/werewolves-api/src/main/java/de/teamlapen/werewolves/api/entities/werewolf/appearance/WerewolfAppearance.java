@@ -1,20 +1,26 @@
 package de.teamlapen.werewolves.api.entities.werewolf.appearance;
 
+import de.teamlapen.faction.api.world.entities.ICustomizationOption;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
+
+import java.util.Objects;
 
 /**
  * A customizable appearance option of a werewolf form, e.g. the skin or the eye type.
  * <p>
  * The value is stored as data component per form. Which options a form supports is defined by {@link de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm#getAppearances()}.
- * How a value is displayed is up to the renderer of the form. The kind of option ({@link Choice} or {@link Toggle}) defines how it is edited in the appearance screen.
+ * How a value is displayed is up to the renderer of the form. Options are also {@link ICustomizationOption}s, so they can be sent in minion customizations.
+ * The kind of option ({@link Choice} or {@link Toggle}) defines how it is edited in the appearance screen.
  *
  * @param <T> the type of the value
  */
-public abstract sealed class WerewolfAppearance<T> permits WerewolfAppearance.Choice, WerewolfAppearance.Toggle {
+public abstract sealed class WerewolfAppearance<T> implements ICustomizationOption<T> permits WerewolfAppearance.Choice, WerewolfAppearance.Toggle {
 
     private final Holder<DataComponentType<T>> type;
     private final T defaultValue;
@@ -42,8 +48,14 @@ public abstract sealed class WerewolfAppearance<T> permits WerewolfAppearance.Ch
         return Component.translatable(this.translationKey);
     }
 
+    @Override
     public Identifier id() {
         return this.type.unwrapKey().orElseThrow().identifier();
+    }
+
+    @Override
+    public StreamCodec<? super RegistryFriendlyByteBuf, T> codec() {
+        return Objects.requireNonNull(type().streamCodec(), () -> "Appearance component " + id() + " is not network synchronized");
     }
 
     /**
