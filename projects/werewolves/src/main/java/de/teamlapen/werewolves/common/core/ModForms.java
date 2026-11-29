@@ -25,7 +25,7 @@ public class ModForms {
     public static final DeferredHolder<WerewolfForm, WerewolfForm> NONE = register("none", null, 0F, 0, List.of());
     public static final DeferredHolder<WerewolfForm, WerewolfForm> HUMAN = register("human", null, 0.05F, 0.16f, List.of(WerewolfAppearances.SKIN));
     public static final DeferredHolder<WerewolfForm, WerewolfForm> BEAST = register("beast", WerewolfSize.BEAST, 0.2F, 0.32f, List.of(WerewolfAppearances.SKIN, WerewolfAppearances.EYES, WerewolfAppearances.GLOWING_EYES));
-    public static final DeferredHolder<WerewolfForm, WerewolfForm> BEAST4L = register("beast4l", WerewolfSize.BEAST, 0.3F, 0.32f, List.of(WerewolfAppearances.SKIN));
+    public static final DeferredHolder<WerewolfForm, WerewolfForm> BEAST4L = register("beast4l", WerewolfSize.BEAST, 0.3F, 0.32f, List.of(WerewolfAppearances.SKIN, WerewolfAppearances.EYES, WerewolfAppearances.GLOWING_EYES));
     public static final DeferredHolder<WerewolfForm, WerewolfForm> SURVIVALIST = register("survivalist", WerewolfSize.SURVIVAL, 0.4F, 0.8f, List.of(WerewolfAppearances.SKIN, WerewolfAppearances.EYES, WerewolfAppearances.GLOWING_EYES));
 
     private static DeferredHolder<WerewolfForm, WerewolfForm> register(String name, @Nullable Map<Pose, EntityDimensions> sizeMap, float damageReduction, float leapModifier, List<WerewolfAppearance<?>> appearances) {

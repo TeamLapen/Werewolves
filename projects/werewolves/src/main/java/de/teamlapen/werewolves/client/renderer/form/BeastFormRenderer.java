@@ -1,23 +1,26 @@
-package de.teamlapen.werewolves.client.renderer.entities.player;
+package de.teamlapen.werewolves.client.renderer.form;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import de.teamlapen.werewolves.api.client.render.WerewolfSkinAsset;
-import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.client.core.ModModelRender;
 import de.teamlapen.werewolves.client.model.WerewolfBeastModel;
-import de.teamlapen.werewolves.client.renderer.entities.WerewolfPlayerRenderer;
 import de.teamlapen.werewolves.client.renderer.entities.WerewolfRenderState;
 import de.teamlapen.werewolves.client.renderer.entities.layer.BeastItemInHandLayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
 import net.minecraft.util.Mth;
 
-public class WerewolfPlayerBeastRenderer extends WerewolfPlayerRenderer {
+/**
+ * Renders the beast form
+ */
+public class BeastFormRenderer extends WerewolfFormRenderer {
 
-    public WerewolfPlayerBeastRenderer(EntityRendererProvider.Context context, WerewolfSkinAsset skin, WerewolfSkinAsset eyes) {
-        super(context, new WerewolfBeastModel(context.bakeLayer(ModModelRender.WEREWOLF_BEAST)), 1F, WerewolfForms.BEAST, skin);
+    public BeastFormRenderer(EntityRendererProvider.Context context, WerewolfSkinAsset skin, WerewolfSkinAsset eyes) {
+        super(context, new WerewolfBeastModel(context.bakeLayer(ModModelRender.WEREWOLF_BEAST)), 1F, skin);
         this.addFaceOverlay(eyes);
         this.addLayer(new BeastItemInHandLayer(this));
+        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getPlayerSkinRenderCache()));
     }
 
     @Override

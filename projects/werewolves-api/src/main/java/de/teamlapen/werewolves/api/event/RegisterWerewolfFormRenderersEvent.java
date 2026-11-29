@@ -17,11 +17,11 @@ import java.util.Objects;
 import java.util.function.Function;
 
 /**
- * Fired on the mod event bus on the client whenever the werewolf player renderers are (re)created.
+ * Fired on the mod event bus on the client whenever the werewolf form renderers are (re)created.
  * <p>
- * Register a {@link IWerewolfFormRenderer} for a {@link WerewolfForm} to render players in that form with it instead of the player model.
+ * Register a {@link IWerewolfFormRenderer} for a {@link WerewolfForm} to render werewolf players and werewolf entities in that form with it.
  * Registering a renderer for a form that already has one replaces it, so this can be used to override the default Werewolves renderers.
- * Forms without renderer are rendered as normal players.
+ * Players in forms without renderer are rendered as normal players, werewolf entities are not rendered.
  */
 public class RegisterWerewolfFormRenderersEvent extends Event implements IModBusEvent {
 

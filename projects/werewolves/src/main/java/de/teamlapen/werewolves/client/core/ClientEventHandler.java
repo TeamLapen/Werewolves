@@ -66,8 +66,7 @@ public class ClientEventHandler {
     @SubscribeEvent
     public void onPlayerRender(RenderPlayerEvent.Pre<?> event) {
         WerewolfFormRenderData<?> werewolfData = event.getRenderState().getRenderData(WerewolvesRenderStates.WEREWOLF_PLAYER);
-        ModPlayerRenderer renderer = WerewolvesModClient.services().playerRenderer();
-        if (werewolfData != null && renderer != null) {
+        if (werewolfData != null && werewolfData.replacesModel()) {
             // The werewolf state is extracted directly from the entity, but screens like the inventory or appearance screen
             // adjust the rotation/scale of the player render state afterward to face the cursor. Mirror those values.
             AvatarRenderState playerState = event.getRenderState();
@@ -76,14 +75,14 @@ public class ClientEventHandler {
             werewolfState.yRot = playerState.yRot;
             werewolfState.xRot = playerState.xRot;
             werewolfState.scale = playerState.scale;
-            renderer.submit(werewolfData, event.getPoseStack(), event.getSubmitNodeCollector());
+            werewolfData.submit(event.getPoseStack(), event.getSubmitNodeCollector(), Minecraft.getInstance().gameRenderer.getGameRenderState().levelRenderState.cameraRenderState);
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
     public void onRenderArm(RenderArmEvent event) {
-        ModPlayerRenderer renderer = WerewolvesModClient.services().playerRenderer();
+        ModFormRenderers renderer = WerewolvesModClient.services().formRenderers();
         if (renderer != null && Helper.isWerewolf(event.getPlayer()) && renderer.renderArm(event.getPlayer(), event.getPoseStack(), event.getSubmitNodeCollector(), event.getPackedLight(), event.getArm())) {
             event.setCanceled(true);
         }

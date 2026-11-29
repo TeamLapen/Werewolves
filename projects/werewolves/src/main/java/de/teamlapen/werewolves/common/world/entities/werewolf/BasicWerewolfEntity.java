@@ -303,7 +303,7 @@ public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements 
             MinionWorldData.getData(player.level()).map(w -> w.getOrCreateController(lord)).ifPresent(controller -> {
                 if (controller.hasFreeMinionSlot()) {
                     MinionData data = (MinionData) ModFactions.WEREWOLF_MINION.get().createData(WerewolfPlayer.get(player), ModFactions.WEREWOLF_MINION.get());
-                    data.set(FactionDataComponents.MINION_SKIN, getSkinType());
+                    data.set(ModDataComponents.WEREWOLF_SKIN, getSkinType());
                     data.set(ModDataComponents.GLOWING_EYES, hasGlowingEyes());
                     data.set(ModDataComponents.WEREWOLF_FORM, getForm());
                     data.set(ModDataComponents.MINION_EYES, getEyeType());
