@@ -457,6 +457,7 @@
   "text.werewolves.skill_screen.level_progression_label": "Level Progress:",
   "text.werewolves.skill_screen.prey_snatched": "%s/%s Prey Snatched",
   "text.werewolves.skills.only_applies": "Only applies to",
+  "text.werewolves.skills.only_applies.form": "Only applies to form",
   "text.werewolves.skills.upgrade": "Upgrades",
   "text.werewolves.slayed_creatures": "Creatures",
   "text.werewolves.stone_altar.can_not_burn": "The altar can not burn",
