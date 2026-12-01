@@ -18,6 +18,11 @@ import net.minecraft.world.entity.HumanoidArm;
  */
 public class Beast4LFormRenderer extends WerewolfFormRenderer {
 
+    /**
+     * The model is rendered bigger. The size of the form ({@link de.teamlapen.werewolves.api.entities.werewolf.WerewolfSize#BEAST_4L}) matches this scale
+     */
+    private static final float SCALE = 1.2F;
+
     public Beast4LFormRenderer(EntityRendererProvider.Context context, WerewolfSkinAsset skin, WerewolfSkinAsset eyes) {
         super(context, new Werewolf4LModel(context.bakeLayer(ModModelRender.WEREWOLF_4L)), 1F, skin);
         this.addFaceOverlay(eyes);
@@ -28,6 +33,11 @@ public class Beast4LFormRenderer extends WerewolfFormRenderer {
     public boolean renderHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, AbstractClientPlayer player, HumanoidArm arm) {
         // the four-legged form has no hands in first person, but the player arm should not be rendered either
         return true;
+    }
+
+    @Override
+    protected void scale(WerewolfRenderState state, PoseStack poseStack) {
+        poseStack.scale(SCALE, SCALE, SCALE);
     }
 
     @Override

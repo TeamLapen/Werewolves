@@ -16,6 +16,18 @@ public class WerewolfSize {
             .put(Pose.CROUCHING, EntityDimensions.scalable(0.7F, 1.7F))
             .put(Pose.DYING, EntityDimensions.fixed(0.2F, 0.2F)).build();
 
+    /**
+     * Matches the four-legged beast model, which is rendered with a scale of 1.2
+     */
+    public static final Map<Pose, EntityDimensions> BEAST_4L = ImmutableMap.<Pose, EntityDimensions>builder()
+            .put(Pose.STANDING, EntityDimensions.scalable(0.9F, 1.6F))
+            .put(Pose.SLEEPING, EntityDimensions.fixed(0.2F, 0.3F))
+            .put(Pose.FALL_FLYING, EntityDimensions.scalable(0.9F, 0.9F))
+            .put(Pose.SWIMMING, EntityDimensions.scalable(0.9F, 0.9F))
+            .put(Pose.SPIN_ATTACK, EntityDimensions.scalable(0.9F, 0.9F))
+            .put(Pose.CROUCHING, EntityDimensions.scalable(0.9F, 1.4F))
+            .put(Pose.DYING, EntityDimensions.fixed(0.2F, 0.2F)).build();
+
     public static final Map<Pose, EntityDimensions> SURVIVAL = ImmutableMap.<Pose, EntityDimensions>builder()
             .put(Pose.STANDING, EntityDimensions.scalable(0.7F, 1.1F))
             .put(Pose.SLEEPING, EntityDimensions.fixed(0.2F, 0.3F))
