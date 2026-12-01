@@ -21,7 +21,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.monster.Creeper;
@@ -31,9 +33,11 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
+import java.util.Optional;
 
 public class WerewolfMinionEntity extends MinionEntity implements IWerewolf {
 
@@ -41,8 +45,34 @@ public class WerewolfMinionEntity extends MinionEntity implements IWerewolf {
         return BasicWerewolfEntity.getAttributeBuilder();
     }
 
+    /**
+     * The form the dimensions were last calculated for
+     */
+    @Nullable
+    private Holder<WerewolfForm> dimensionsForm;
+
     public WerewolfMinionEntity(EntityType<? extends MinionEntity> type, Level world) {
         super(type, world, IFactionPredicate.defaultTargets(ModFactions.WEREWOLF).targetFaction(ModFactionsTags.WEREWOLF_MINION_TARGETS).build().or(e -> !(e instanceof IFactionEntity) && (e instanceof Enemy) && !(e instanceof Creeper)));
+    }
+
+    @Override
+    public void tick() {
+        // the form is part of the minion data, which can change through several ways (checkout, sync, customization)
+        Holder<WerewolfForm> form = getForm();
+        if (!form.equals(this.dimensionsForm)) {
+            this.dimensionsForm = form;
+            refreshDimensions();
+        }
+        super.tick();
+    }
+
+    /**
+     * Uses the size of the current form. Like {@link MinionEntity}, the size is scaled by the minion scale here and again in {@link net.minecraft.world.entity.LivingEntity#getDimensions(Pose)},
+     * which matches the rendered scale of the minion
+     */
+    @Override
+    protected @NotNull EntityDimensions getDefaultDimensions(@NotNull Pose pose) {
+        return getForm().value().getSize(pose).map(size -> size.scale(getScale())).orElseGet(() -> super.getDefaultDimensions(pose));
     }
 
     @Override
@@ -107,7 +137,8 @@ public class WerewolfMinionEntity extends MinionEntity implements IWerewolf {
 
     @Override
     public Holder<WerewolfForm> getForm() {
-        return WerewolfMinionAppearances.FORM_TYPE.currentValue(this, minionData);
+        // the minion data is not available during construction, e.g. when the dimensions are calculated
+        return this.minionData != null ? WerewolfMinionAppearances.FORM_TYPE.currentValue(this, this.minionData) : WerewolfMinionAppearances.FORM_TYPE.currentValue(this, Optional.empty());
     }
 
     @Override
