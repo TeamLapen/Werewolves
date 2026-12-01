@@ -3,16 +3,15 @@ package de.teamlapen.werewolves.client.gui;
 import de.teamlapen.faction.client.gui.screens.AppearanceScreen;
 import de.teamlapen.faction.client.gui.screens.ILastScreenProvider;
 import de.teamlapen.werewolves.WerewolvesMod;
+import de.teamlapen.werewolves.api.WerewolvesRegistries;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
-import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.api.entities.werewolf.appearance.WerewolfAppearance;
-import de.teamlapen.werewolves.common.core.ModSkills;
 import de.teamlapen.werewolves.common.network.ServerboundWerewolfAppearancePacket;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.core.Holder;
@@ -23,30 +22,50 @@ import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 
+/**
+ * Appearance screen of werewolf players. Shows the forms the player has unlocked in the first column and the appearance options of the selected form in the second column.
+ */
 public class WerewolfPlayerAppearanceScreen extends AppearanceScreen<Player> {
 
     private static final Component NAME = Component.translatable("gui.werewolves.appearance");
+    private static final Component NO_FORMS = Component.translatable("gui.werewolves.appearance.no_forms");
 
     private final WerewolfPlayer werewolf;
     @Nullable
     private final ILastScreenProvider backScreen;
 
+    /**
+     * The forms the player has unlocked, in registry order
+     */
+    private final List<Holder<WerewolfForm>> availableForms;
+    @Nullable
     private final Holder<WerewolfForm> activeForm;
+    @Nullable
     private WerewolfAppearanceEditor editor;
 
     private boolean renderForm;
 
+    /**
+     * Opens the screen for the current form of the player, or the first available form if the current form is not available
+     */
     public WerewolfPlayerAppearanceScreen(@Nullable ILastScreenProvider backScreen) {
-        this(backScreen, WerewolfForms.HUMAN);
+        this(backScreen, null);
     }
 
     @SuppressWarnings("DataFlowIssue")
-    public WerewolfPlayerAppearanceScreen(@Nullable ILastScreenProvider backScreen, Holder<WerewolfForm> form) {
+    public WerewolfPlayerAppearanceScreen(@Nullable ILastScreenProvider backScreen, @Nullable Holder<WerewolfForm> form) {
         super(NAME, Minecraft.getInstance().player, backScreen);
         this.backScreen = backScreen;
         this.werewolf = WerewolfPlayer.get(Minecraft.getInstance().player);
-        this.activeForm = form;
+        this.availableForms = WerewolvesRegistries.WEREWOLF_FORM.get().listElements().<Holder<WerewolfForm>>map(x -> x).filter(this.werewolf.getSpecialAttributes()::isFormAvailable).toList();
+        Holder<WerewolfForm> preferred = form != null ? form : this.werewolf.getForm();
+        this.activeForm = this.availableForms.stream().filter(f -> isSameForm(f, preferred)).findFirst().orElse(this.availableForms.isEmpty() ? null : this.availableForms.getFirst());
+    }
+
+    private static boolean isSameForm(Holder<WerewolfForm> a, Holder<WerewolfForm> b) {
+        return a.unwrapKey().map(b::is).orElse(false);
     }
 
     @Override
@@ -56,6 +75,7 @@ public class WerewolfPlayerAppearanceScreen extends AppearanceScreen<Player> {
     }
 
     private void updateServer() {
+        if (this.editor == null || this.activeForm == null) return;
         DataComponentPatch.Builder patch = DataComponentPatch.builder();
         this.editor.getSelected().forEach((appearance, value) -> addToPatch(patch, appearance, value));
         WerewolvesMod.proxy.sendToServer(new ServerboundWerewolfAppearancePacket(this.entity.getId(), this.activeForm, patch.build()));
@@ -68,15 +88,16 @@ public class WerewolfPlayerAppearanceScreen extends AppearanceScreen<Player> {
 
     @Override
     protected void init() {
-        this.editor = new WerewolfAppearanceEditor(this.activeForm, new WerewolfAppearanceEditor.Target() {
+        Holder<WerewolfForm> form = this.activeForm;
+        this.editor = form == null ? null : new WerewolfAppearanceEditor(form, new WerewolfAppearanceEditor.Target() {
             @Override
             public <T> T get(WerewolfAppearance<T> appearance) {
-                return werewolf.getAppearance(activeForm, appearance);
+                return werewolf.getAppearance(form, appearance);
             }
 
             @Override
             public <T> void set(WerewolfAppearance<T> appearance, T value) {
-                werewolf.setAppearance(activeForm, appearance, value);
+                werewolf.setAppearance(form, appearance, value);
             }
         });
         super.init();
@@ -84,36 +105,28 @@ public class WerewolfPlayerAppearanceScreen extends AppearanceScreen<Player> {
 
     @Override
     protected @NotNull LayoutElement createLayout() {
-        LinearLayout vertical = LinearLayout.vertical().spacing(4);
-
-        Tooltip notUnlocked = Tooltip.create(Component.translatable("text.werewolves.not_unlocked"));
-        boolean beastUnlocked = this.werewolf.getSkillHandler().isSkillEnabled(ModSkills.BEAST_FORM);
-        boolean survivalUnlocked = this.werewolf.getSkillHandler().isSkillEnabled(ModSkills.SURVIVAL_FORM);
-
-        LinearLayout forms = vertical.addChild(LinearLayout.horizontal());
-        Button human = forms.addChild(new ExtendedButton(0, 0, 40, 20, WerewolfForms.HUMAN.value().getTextComponent(), (button) -> switchToForm(WerewolfForms.HUMAN)));
-        human.active = !this.activeForm.is(WerewolfForms.HUMAN.getKey());
-        Button beast = forms.addChild(new ExtendedButton(0, 0, 40, 20, WerewolfForms.BEAST.value().getTextComponent(), (button) -> switchToForm(WerewolfForms.BEAST)));
-        beast.active = beastUnlocked && !this.activeForm.is(WerewolfForms.BEAST.getKey());
-        if (!beastUnlocked) {
-            beast.setTooltip(notUnlocked);
+        if (this.editor == null) {
+            return new MultiLineTextWidget(NO_FORMS, this.font).setMaxWidth(120).setCentered(true);
         }
-        Button survival = forms.addChild(new ExtendedButton(0, 0, 55, 20, WerewolfForms.SURVIVALIST.value().getTextComponent(), (button) -> switchToForm(WerewolfForms.SURVIVALIST)));
-        survival.active = survivalUnlocked && !this.activeForm.is(WerewolfForms.SURVIVALIST.getKey());
-        if (!survivalUnlocked) {
-            survival.setTooltip(notUnlocked);
+        LinearLayout columns = LinearLayout.horizontal().spacing(8);
+
+        LinearLayout forms = columns.addChild(LinearLayout.vertical().spacing(2));
+        for (Holder<WerewolfForm> form : this.availableForms) {
+            Button button = forms.addChild(new ExtendedButton(0, 0, 70, 20, form.value().getTextComponent(), (b) -> switchToForm(form)));
+            button.active = form != this.activeForm;
         }
 
-        this.editor.addWidgets(vertical, this.font);
+        LinearLayout options = columns.addChild(LinearLayout.vertical().spacing(4));
+        this.editor.addWidgets(options, this.font);
 
-        return vertical;
+        return columns;
     }
 
     /**
      * Reopens the screen for the given form. The changes of the current form are sent to the server in {@link #removed()}
      */
     private void switchToForm(Holder<WerewolfForm> form) {
-        if (form.equals(this.activeForm)) return;
+        if (form == this.activeForm) return;
         Minecraft.getInstance().setScreen(new WerewolfPlayerAppearanceScreen(this.backScreen, form));
     }
 
@@ -131,7 +144,10 @@ public class WerewolfPlayerAppearanceScreen extends AppearanceScreen<Player> {
         return renderForm;
     }
 
-    public Holder<WerewolfForm> getActiveForm() {
+    /**
+     * @return the form that is edited, or null if the player has not unlocked any form
+     */
+    public @Nullable Holder<WerewolfForm> getActiveForm() {
         return this.activeForm;
     }
 }

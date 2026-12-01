@@ -20,8 +20,15 @@ public class FormActionSkill extends WerewolfSkill {
     }
 
     @Override
+    protected void onEnabled(IWerewolfPlayer player) {
+        super.onEnabled(player);
+        ((WerewolfPlayer) player).getSpecialAttributes().addAvailableForm(this.action.value().getForm());
+    }
+
+    @Override
     protected void onDisabled(IWerewolfPlayer player) {
         super.onDisabled(player);
+        ((WerewolfPlayer) player).getSpecialAttributes().removeAvailableForm(this.action.value().getForm());
         if (!player.asEntity().level().isClientSide()) {
             ((WerewolfPlayer) player).getInventory().dropFormEquipment(this.action.value().getForm());
         }

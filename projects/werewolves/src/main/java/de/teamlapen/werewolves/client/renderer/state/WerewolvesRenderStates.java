@@ -46,7 +46,7 @@ public class WerewolvesRenderStates {
      * @return The werewolf form that should be rendered for the given player. Respects the preview of the appearance screen
      */
     public static Holder<WerewolfForm> getRenderForm(AbstractClientPlayer player) {
-        if (Minecraft.getInstance().screen instanceof WerewolfPlayerAppearanceScreen screen && screen.isRenderForm()) {
+        if (Minecraft.getInstance().screen instanceof WerewolfPlayerAppearanceScreen screen && screen.isRenderForm() && screen.getActiveForm() != null) {
             return screen.getActiveForm();
         }
         return WerewolfPlayer.get(player).getForm();
