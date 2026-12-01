@@ -3,7 +3,7 @@ package de.teamlapen.werewolves.client.renderer.entities.layer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import de.teamlapen.werewolves.client.model.WerewolfBaseModel;
-import de.teamlapen.werewolves.client.model.WerewolfSurvivalistModel;
+import de.teamlapen.werewolves.client.model.IMouthItemModel;
 import de.teamlapen.werewolves.client.renderer.entities.WerewolfRenderState;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -15,17 +15,17 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Renders held items in the mouth of the survivalist form
+ * Renders held items in the mouth of werewolf forms whose model is an {@link IMouthItemModel}
  */
-public class SurvivalItemInMouthLayer extends ItemInHandLayer<WerewolfRenderState, WerewolfBaseModel> {
+public class WerewolfItemInMouthLayer extends ItemInHandLayer<WerewolfRenderState, WerewolfBaseModel> {
 
-    public SurvivalItemInMouthLayer(RenderLayerParent<WerewolfRenderState, WerewolfBaseModel> renderer) {
+    public WerewolfItemInMouthLayer(RenderLayerParent<WerewolfRenderState, WerewolfBaseModel> renderer) {
         super(renderer);
     }
 
     @Override
     protected void submitArmWithItem(@NotNull WerewolfRenderState state, @NotNull ItemStackRenderState item, @NotNull ItemStack itemStack, @NotNull HumanoidArm arm, @NotNull PoseStack poseStack, @NotNull SubmitNodeCollector submitNodeCollector, int lightCoords) {
-        if (!item.isEmpty() && this.getParentModel() instanceof WerewolfSurvivalistModel model) {
+        if (!item.isEmpty() && this.getParentModel() instanceof IMouthItemModel model) {
             poseStack.pushPose();
 
             model.translateToMouth(arm, poseStack);

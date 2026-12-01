@@ -6,6 +6,7 @@ import de.teamlapen.werewolves.api.client.render.WerewolfSkinAsset;
 import de.teamlapen.werewolves.client.core.ModModelRender;
 import de.teamlapen.werewolves.client.model.Werewolf4LModel;
 import de.teamlapen.werewolves.client.renderer.entities.WerewolfRenderState;
+import de.teamlapen.werewolves.client.renderer.entities.layer.WerewolfItemInMouthLayer;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -20,6 +21,7 @@ public class Beast4LFormRenderer extends WerewolfFormRenderer {
     public Beast4LFormRenderer(EntityRendererProvider.Context context, WerewolfSkinAsset skin, WerewolfSkinAsset eyes) {
         super(context, new Werewolf4LModel(context.bakeLayer(ModModelRender.WEREWOLF_4L)), 1F, skin);
         this.addFaceOverlay(eyes);
+        this.addLayer(new WerewolfItemInMouthLayer(this));
     }
 
     @Override

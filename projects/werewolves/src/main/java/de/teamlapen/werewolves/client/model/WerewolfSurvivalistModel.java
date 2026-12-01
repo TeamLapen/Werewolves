@@ -19,7 +19,7 @@ import javax.annotation.Nullable;
  * WerewolfSurvivalistModel - Rebel
  * Created using Tabula 7.1.0
  */
-public class WerewolfSurvivalistModel extends WerewolfBaseModel {
+public class WerewolfSurvivalistModel extends WerewolfBaseModel implements IMouthItemModel {
     public static final String BODY = "body";
     public static final String HIP = "hip";
     public static final String NECK = "neck";
@@ -230,6 +230,7 @@ public class WerewolfSurvivalistModel extends WerewolfBaseModel {
         this.head.translateAndRotate(stack);
     }
 
+    @Override
     public void translateToMouth(@NotNull HumanoidArm arm, @NotNull PoseStack stack) {
         this.body.translateAndRotate(stack);
         this.neck.translateAndRotate(stack);

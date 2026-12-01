@@ -6,7 +6,7 @@ import de.teamlapen.werewolves.api.client.render.WerewolfSkinAsset;
 import de.teamlapen.werewolves.client.core.ModModelRender;
 import de.teamlapen.werewolves.client.model.WerewolfSurvivalistModel;
 import de.teamlapen.werewolves.client.renderer.entities.WerewolfRenderState;
-import de.teamlapen.werewolves.client.renderer.entities.layer.SurvivalItemInMouthLayer;
+import de.teamlapen.werewolves.client.renderer.entities.layer.WerewolfItemInMouthLayer;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -21,7 +21,7 @@ public class SurvivalistFormRenderer extends WerewolfFormRenderer {
     public SurvivalistFormRenderer(EntityRendererProvider.Context context, WerewolfSkinAsset skin, WerewolfSkinAsset eyes) {
         super(context, new WerewolfSurvivalistModel(context.bakeLayer(ModModelRender.WEREWOLF_SURVIVALIST)), 1F, skin);
         this.addFaceOverlay(eyes);
-        this.addLayer(new SurvivalItemInMouthLayer(this));
+        this.addLayer(new WerewolfItemInMouthLayer(this));
     }
 
     @Override
