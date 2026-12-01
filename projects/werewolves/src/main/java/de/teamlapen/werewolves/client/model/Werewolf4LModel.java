@@ -1,6 +1,7 @@
 package de.teamlapen.werewolves.client.model;
 
 import de.teamlapen.werewolves.client.renderer.entities.WerewolfRenderState;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
@@ -15,7 +16,7 @@ import javax.annotation.Nullable;
  * Model made by Rebel
  * Created using Tabula 7.1.0
  */
-public class Werewolf4LModel extends WerewolfBaseModel {
+public class Werewolf4LModel extends WerewolfBaseModel implements IMouthItemModel {
 
     private static final String BODY = "body";
     private static final String HIP = "hip";
@@ -65,6 +66,8 @@ public class Werewolf4LModel extends WerewolfBaseModel {
     private static final String THUMB_RIGHT = "thumbRight";
 
     public final ModelPart body;
+    public final ModelPart neck;
+    public final ModelPart joint;
     public final ModelPart head;
     public final ModelPart armRight;
     public final ModelPart armLeft;
@@ -84,9 +87,9 @@ public class Werewolf4LModel extends WerewolfBaseModel {
         this.legLeft = hip.getChild(LEG_LEFT);
         this.legRight = hip.getChild(LEG_RIGHT);
         this.tail1 = hip.getChild(TAIL_1);
-        ModelPart neck = this.body.getChild(NECK);
-        ModelPart joint = neck.getChild(JOINT);
-        this.head = joint.getChild(HEAD);
+        this.neck = this.body.getChild(NECK);
+        this.joint = this.neck.getChild(JOINT);
+        this.head = this.joint.getChild(HEAD);
         this.earLeft = this.head.getChild(EAR_LEFT);
         this.earRight = this.head.getChild(EAR_RIGHT);
         this.jaw = this.head.getChild(JAW);
@@ -212,6 +215,15 @@ public class Werewolf4LModel extends WerewolfBaseModel {
     @Override
     protected @NotNull ModelPart getArm(@NotNull HumanoidArm pSide) {
         return pSide == HumanoidArm.LEFT ? this.armRight : this.armLeft;
+    }
+
+    @Override
+    public void translateToMouth(@NotNull HumanoidArm arm, @NotNull PoseStack stack) {
+        this.body.translateAndRotate(stack);
+        this.neck.translateAndRotate(stack);
+        this.joint.translateAndRotate(stack);
+        this.head.translateAndRotate(stack);
+        this.jaw.translateAndRotate(stack);
     }
 
     /**
