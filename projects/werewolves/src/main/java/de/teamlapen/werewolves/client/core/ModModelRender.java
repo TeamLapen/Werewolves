@@ -37,7 +37,7 @@ public class ModModelRender {
         event.registerEntityRenderer(ModEntities.JACARANDA_CHEST_BOAT.get(), context -> new BoatRenderer(context, JACARANDA_CHEST_BOAT));
         event.registerEntityRenderer(ModEntities.MAGIC_BOAT.get(), context -> new BoatRenderer(context, MAGIC_BOAT));
         event.registerEntityRenderer(ModEntities.MAGIC_CHEST_BOAT.get(), context -> new BoatRenderer(context, MAGIC_CHEST_BOAT));
-        event.registerEntityRenderer(ModEntities.ALPHA_WEREWOLF.get(), context -> new WerewolfEntityRenderer<>(context, scale -> scale * 1.2f));
+        event.registerEntityRenderer(ModEntities.ALPHA_WEREWOLF.get(), WerewolfEntityRenderer::new);
         event.registerEntityRenderer(ModEntities.WEREWOLF_BEAST.get(), WerewolfEntityRenderer::new);
         event.registerEntityRenderer(ModEntities.WEREWOLF_SURVIVALIST.get(), WerewolfEntityRenderer::new);
         event.registerEntityRenderer(ModEntities.HUMAN_WEREWOLF.get(), HumanWerewolfRenderer::new);
