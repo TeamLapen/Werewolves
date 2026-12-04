@@ -142,6 +142,7 @@
   "faction.werewolves.werewolf.singular": "Werewolf",
 
   "form.werewolves.beast": "Beast",
+  "form.werewolves.beast4l": "Alpha",
   "form.werewolves.human": "Lycanthrope",
   "form.werewolves.none": "None",
   "form.werewolves.survivalist": "Survivalist",
@@ -149,6 +150,7 @@
   "gui.vampirism.taskmaster.text.werewolves_werewolf": "Be not afraid\n, your secret is safe with me and if you intend to help us with a few things we can protect this village from unwanted disturbance and you will be rewarded upon completion. Please browse the available tasks and accept any you like.",
   "gui.werewolves.appearance": "Change Your Appearance",
   "gui.werewolves.appearance.glowing_eyes": "Glowing Eyes",
+  "gui.werewolves.appearance.no_forms": "You have not unlocked any werewolf form yet",
   "gui.werewolves.minion_appearance.glowing_eyes": "Glowing Eyes",
   "gui.werewolves.minion_appearance.minion": "Minion",
   "gui.werewolves.minion_appearance.name": "Name",
@@ -457,6 +459,7 @@
   "text.werewolves.skill_screen.level_progression_label": "Level Progress:",
   "text.werewolves.skill_screen.prey_snatched": "%s/%s Prey Snatched",
   "text.werewolves.skills.only_applies": "Only applies to",
+  "text.werewolves.skills.only_applies.form": "Only applies to form",
   "text.werewolves.skills.upgrade": "Upgrades",
   "text.werewolves.slayed_creatures": "Creatures",
   "text.werewolves.stone_altar.can_not_burn": "The altar can not burn",
