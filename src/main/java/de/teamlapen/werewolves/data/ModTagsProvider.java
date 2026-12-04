@@ -1,6 +1,7 @@
 package de.teamlapen.werewolves.data;
 
 import de.teamlapen.vampirism.api.VampirismRegistries;
+import de.teamlapen.vampirism.api.entity.factions.ISkillTree;
 import de.teamlapen.vampirism.api.entity.player.task.Task;
 import de.teamlapen.werewolves.api.WResourceLocation;
 import de.teamlapen.werewolves.core.*;
@@ -40,6 +41,7 @@ public class ModTagsProvider {
         gen.addProvider(event.includeServer(), new ModVillageProfessionProvider(output, future, existingFileHelper));
         gen.addProvider(event.includeServer(), new ModDamageTypeProvider(output, future, existingFileHelper));
         gen.addProvider(event.includeServer(), new ModTasksTagProvider(output, future, existingFileHelper));
+        gen.addProvider(event.includeServer(), new ModSkillTreeTagProvider(output, future, existingFileHelper));
         gen.addProvider(event.includeServer(), new ModEntityTagProvider(output, future, existingFileHelper));
     }
 
@@ -267,6 +269,19 @@ public class ModTagsProvider {
             this.tag(ModTags.Tasks.AWARDS_LORD_LEVEL).add(ModTasks.WEREWOLF_LORD_1, ModTasks.WEREWOLF_LORD_2, ModTasks.WEREWOLF_LORD_3, ModTasks.WEREWOLF_LORD_4, ModTasks.WEREWOLF_LORD_5);
             this.tag(ModTags.Tasks.HAS_FACTION).addTags(ModTags.Tasks.IS_WEREWOLF);
             this.tag(ModTags.Tasks.IS_WEREWOLF).add(ModTasks.WEREWOLF_LORD_1, ModTasks.WEREWOLF_LORD_2, ModTasks.WEREWOLF_LORD_3, ModTasks.WEREWOLF_LORD_4, ModTasks.WEREWOLF_LORD_5, ModTasks.WEREWOLF_MINION_BINDING, ModTasks.WEREWOLF_MINION_UPGRADE_SIMPLE, ModTasks.WEREWOLF_MINION_UPGRADE_ENHANCED, ModTasks.WEREWOLF_MINION_UPGRADE_SPECIAL, ModTasks.RANDOM_REFINEMENT_1, ModTasks.RANDOM_REFINEMENT_2, ModTasks.RANDOM_REFINEMENT_3, ModTasks.RANDOM_RARE_REFINEMENT);
+        }
+    }
+
+    private static class ModSkillTreeTagProvider extends TagsProvider<ISkillTree> {
+
+        public ModSkillTreeTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, @Nullable ExistingFileHelper existingFileHelper) {
+            super(output, VampirismRegistries.Keys.SKILL_TREE, lookupProvider, REFERENCE.MODID, existingFileHelper);
+        }
+
+        @Override
+        protected void addTags(HolderLookup.@NotNull Provider pProvider) {
+            this.tag(de.teamlapen.vampirism.core.ModTags.SkillTrees.LEVEL).add(ModSkills.Trees.LEVEL);
+            this.tag(de.teamlapen.vampirism.core.ModTags.SkillTrees.LORD).add(ModSkills.Trees.LORD);
         }
     }
 
