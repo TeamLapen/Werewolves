@@ -3,10 +3,11 @@ package de.teamlapen.werewolves.data.provider;
 import de.teamlapen.faction.common.advancements.criterion.FactionCriterionTrigger;
 import de.teamlapen.faction.common.advancements.criterion.FactionSubPredicate;
 import de.teamlapen.faction.common.advancements.criterion.LordCriterionTrigger;
-import de.teamlapen.vampirism.common.tags.ModEntityTags;
 import de.teamlapen.werewolves.common.advancements.criterion.WerewolfActionCriterionTrigger;
 import de.teamlapen.werewolves.api.WIdentifier;
 import de.teamlapen.werewolves.common.core.*;
+import de.teamlapen.werewolves.common.tags.ModDamageTypeTags;
+import de.teamlapen.werewolves.common.tags.ModItemTags;
 import de.teamlapen.werewolves.util.REFERENCE;
 import net.minecraft.advancements.*;
 import net.minecraft.advancements.criterion.*;
@@ -23,7 +24,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biome;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -50,7 +50,7 @@ public class ModAdvancementProvider extends AdvancementProvider {
             var items = registries.lookupOrThrow(Registries.ITEM);
 
             var teen_wolf = Advancement.Builder.advancement()
-                    .display(ModItems.DARK_PELT_HELMET.get(), Component.translatable("advancements.werewolves"), Component.translatable("advancements.werewolves.teen_wolf.desc"), WIdentifier.mod("textures/block/stripped_jacaranda_log.png"), AdvancementType.TASK, true, false, false)
+                    .display(ModItems.DARK_PELT_HELMET.get(), Component.translatable("advancements.werewolves"), Component.translatable("advancements.werewolves.teen_wolf.desc"), WIdentifier.mod("block/stripped_jacaranda_log"), AdvancementType.TASK, true, false, false)
                     .addCriterion("faction", FactionCriterionTrigger.TriggerInstance.level(ModFactions.WEREWOLF, 1))
                     .save(saver, WIdentifier.mod("teen_wolf"));
 
@@ -82,17 +82,12 @@ public class ModAdvancementProvider extends AdvancementProvider {
                     .addCriterion("faction", FactionCriterionTrigger.TriggerInstance.level(ModFactions.WEREWOLF, 1))
                     .save(saver, WIdentifier.mod("little_pigs"));
 
-            var little_red_riding_hood = Advancement.Builder.advancement()
-                    .parent(little_pigs)
-                    .display(de.teamlapen.vampirism.common.core.ModItems.HUNTER_AXE_NORMAL.get(), Component.translatable("advancements.werewolves.little_red_riding_hood"), Component.translatable("advancements.werewolves.little_red_riding_hood.desc"), null, AdvancementType.CHALLENGE, true, true, false)
-                    .addCriterion("action", KilledTrigger.TriggerInstance.playerKilledEntity(new EntityPredicate.Builder().entityType(EntityTypePredicate.of(entityTypes, ModEntityTags.HUNTER))))
-                    .addCriterion("faction", FactionCriterionTrigger.TriggerInstance.level(ModFactions.WEREWOLF, 1))
-                    .save(saver, WIdentifier.mod("little_red_riding_hood"));
+            // little_red_riding_hood (parent little_pigs) and bite_the_evil_in_the_bud (parent standing_here_i_realize) need Vampirism and belong to the Vampirism integration
 
             var unrivaled_predator = Advancement.Builder.advancement()
-                    .parent(little_red_riding_hood)
+                    .parent(little_pigs)
                     .display(ModItems.CRACKED_BONE.get(), Component.translatable("advancements.werewolves.unrivaled_predator"), Component.translatable("advancements.werewolves.unrivaled_predator.desc"), null, AdvancementType.TASK, true, true, false)
-                    .addCriterion("faction", LordCriterionTrigger.TriggerInstance.lord(ModFactions.WEREWOLF, REFERENCE.HIGHEST_WEREWOLF_LEVEL))
+                    .addCriterion("faction", FactionCriterionTrigger.TriggerInstance.level(ModFactions.WEREWOLF, REFERENCE.HIGHEST_WEREWOLF_LEVEL))
                     .save(saver, WIdentifier.mod("unrivaled_predator"));
 
             var lord_of_the_hunt = Advancement.Builder.advancement()
@@ -101,9 +96,8 @@ public class ModAdvancementProvider extends AdvancementProvider {
                     .addCriterion("faction", LordCriterionTrigger.TriggerInstance.lord(ModFactions.WEREWOLF, REFERENCE.HIGHEST_WEREWOLF_LORD_LEVEL))
                     .save(saver, WIdentifier.mod("lord_of_the_hunt"));
 
-
             var beast_of_gevauden = Advancement.Builder.advancement()
-                    .parent(little_red_riding_hood)
+                    .parent(little_pigs)
                     .display(ModItems.PELT_HELMET.get(), Component.translatable("advancements.werewolves.beast_of_gevauden"), Component.translatable("advancements.werewolves.beast_of_gevauden.desc"), null, AdvancementType.CHALLENGE, true, true, false)
                     .addCriterion("faction", FactionCriterionTrigger.TriggerInstance.level(ModFactions.WEREWOLF, 1))
                     .addCriterion("village", WerewolfActionCriterionTrigger.TriggerInstance.of(WerewolfActionCriterionTrigger.Action.VILLAGE_CONQUERED))
@@ -122,25 +116,18 @@ public class ModAdvancementProvider extends AdvancementProvider {
                     .addCriterion("armor", WerewolfActionCriterionTrigger.TriggerInstance.of(WerewolfActionCriterionTrigger.Action.ARMOR_PARTIAL))
                     .save(saver, WIdentifier.mod("standing_here_i_realize"));
 
-            var bite_the_evil_in_the_bud = Advancement.Builder.advancement()
-                    .parent(standing_here_i_realize)
-                    .display(de.teamlapen.vampirism.common.core.ModItems.MOTHER_CORE.get(), Component.translatable("advancements.werewolves.bite_the_evil_in_the_bud"), Component.translatable("advancements.werewolves.bite_the_evil_in_the_bud.desc"), null, AdvancementType.CHALLENGE, true, true, false)
-                    .addCriterion("killed", de.teamlapen.vampirism.common.core.ModAdvancements.TRIGGER_MOTHER_WIN.get().createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty())))
-                    .addCriterion("faction", FactionCriterionTrigger.TriggerInstance.level(ModFactions.WEREWOLF, 1))
-                    .save(saver, WIdentifier.mod("bite_the_evil_in_the_bud"));
-
             var thick_fur_coat = Advancement.Builder.advancement()
-                    .parent(bite_the_evil_in_the_bud)
+                    .parent(standing_here_i_realize)
                     .display(ModItems.WHITE_PELT_CHESTPLATE.get(), Component.translatable("advancements.werewolves.thick_fur_coat"), Component.translatable("advancements.werewolves.thick_fur_coat.desc"), null, AdvancementType.CHALLENGE, true, true, false)
                     .addCriterion("pelt_helmet", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.WHITE_PELT_HELMET, ModItems.WHITE_PELT_CHESTPLATE, ModItems.WHITE_PELT_LEGGINGS, ModItems.WHITE_PELT_BOOTS))
                     .addCriterion("faction", FactionCriterionTrigger.TriggerInstance.level(ModFactions.WEREWOLF, 1))
                     .save(saver, WIdentifier.mod("thick_fur_coat"));
 
-            var another_one_bites_the_dust = Advancement.Builder.advancement()
+            Advancement.Builder.advancement()
                     .parent(thick_fur_coat)
                     .display(ModItems.WEREWOLF_TOOTH.get(), Component.translatable("advancements.werewolves.another_one_bites_the_dust"), Component.translatable("advancements.werewolves.another_one_bites_the_dust.desc"), null, AdvancementType.TASK, true, true, false)
                     .addCriterion("faction", FactionCriterionTrigger.TriggerInstance.level(ModFactions.WEREWOLF, 1))
-                    .addCriterion("devour", KilledTrigger.TriggerInstance.playerKilledEntity(Optional.empty(), new DamageSourcePredicate.Builder().tag(TagPredicate.is(de.teamlapen.werewolves.common.core.ModTags.DamageTypes.BITE))))
+                    .addCriterion("devour", KilledTrigger.TriggerInstance.playerKilledEntity(new EntityPredicate.Builder(), new DamageSourcePredicate.Builder().tag(TagPredicate.is(ModDamageTypeTags.BITE))))
                     .save(saver, WIdentifier.mod("another_one_bites_the_dust"));
 
             var hairy_situation = Advancement.Builder.advancement()
@@ -169,7 +156,7 @@ public class ModAdvancementProvider extends AdvancementProvider {
             var silver_hand = Advancement.Builder.advancement()
                     .parent(natural_succession)
                     .display(ModItems.SILVER_SWORD.get(), Component.translatable("advancements.werewolves.silver_hand"), Component.translatable("advancements.werewolves.silver_hand.desc"), null, AdvancementType.TASK, true, true, false)
-                    .addCriterion("killed", KilledTrigger.TriggerInstance.playerKilledEntity(new EntityPredicate.Builder().subPredicate(FactionSubPredicate.faction(ModFactions.WEREWOLF)), new DamageSourcePredicate.Builder().direct(new EntityPredicate.Builder().equipment(new EntityEquipmentPredicate.Builder().mainhand(ItemPredicate.Builder.item().of(items, de.teamlapen.werewolves.common.core.ModTags.Items.SILVER_ITEM))))))
+                    .addCriterion("killed", KilledTrigger.TriggerInstance.playerKilledEntity(new EntityPredicate.Builder().subPredicate(FactionSubPredicate.faction(ModFactions.WEREWOLF)), new DamageSourcePredicate.Builder().direct(new EntityPredicate.Builder().equipment(new EntityEquipmentPredicate.Builder().mainhand(ItemPredicate.Builder.item().of(items, ModItemTags.SILVER_ITEM))))))
                     .save(saver, WIdentifier.mod("silver_hand"));
 
         }
@@ -177,7 +164,7 @@ public class ModAdvancementProvider extends AdvancementProvider {
         private Advancement.Builder addAllMeats(HolderLookup.RegistryLookup<Item> items, Advancement.Builder builder) {
             Stream<Item> meat = Stream.of(Items.BEEF, Items.COOKED_BEEF, Items.PORKCHOP, Items.COOKED_PORKCHOP, Items.CHICKEN, Items.COOKED_CHICKEN, Items.MUTTON, Items.COOKED_MUTTON, Items.RABBIT, Items.COOKED_RABBIT,
                     Items.COD, Items.COOKED_COD, Items.SALMON, Items.COOKED_SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH,
-                    Items.ROTTEN_FLESH, ModItems.V.HUMAN_HEART.get(), ModItems.LIVER.get());
+                    Items.ROTTEN_FLESH, ModItems.LIVER.get());
             meat.forEach(item -> builder.addCriterion(BuiltInRegistries.ITEM.getKey(item).toString(), ConsumeItemTrigger.TriggerInstance.usedItem(items, item)));
             return builder;
         }

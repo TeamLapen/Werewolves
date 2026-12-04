@@ -1,16 +1,17 @@
 package de.teamlapen.werewolves.common.world.entities.player.werewolf.actions;
 
-import de.teamlapen.faction.api.factions.actions.IActionResult;
-
 import de.teamlapen.faction.api.factions.actions.IActionHandler;
+import de.teamlapen.faction.api.factions.actions.IActionResult;
 import de.teamlapen.faction.api.factions.actions.ILastingAction;
 import de.teamlapen.faction.api.factions.skills.ISkill;
 import de.teamlapen.faction.api.registries.actions.DeferredAction;
-import de.teamlapen.werewolves.common.advancements.criterion.WerewolfActionCriterionTrigger;
 import de.teamlapen.werewolves.api.entities.player.IWerewolfPlayer;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
-import de.teamlapen.werewolves.common.core.*;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfFormTags;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
+import de.teamlapen.werewolves.common.advancements.criterion.WerewolfActionCriterionTrigger;
 import de.teamlapen.werewolves.common.config.ModConfig;
+import de.teamlapen.werewolves.common.core.*;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
 import de.teamlapen.werewolves.util.FormHelper;
 import de.teamlapen.werewolves.util.Helper;
@@ -25,7 +26,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.server.permission.PermissionAPI;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -103,9 +106,9 @@ public abstract class WerewolfFormAction extends DefaultWerewolfAction implement
     }
 
     protected final List<Modifier> attributes = new ArrayList<>();
-    private final WerewolfForm form;
+    private final Holder<WerewolfForm> form;
 
-    public WerewolfFormAction(WerewolfForm form) {
+    public WerewolfFormAction(Holder<WerewolfForm> form) {
         this.form = form;
     }
 
@@ -121,7 +124,7 @@ public abstract class WerewolfFormAction extends DefaultWerewolfAction implement
         player.setHealth(player.getMaxHealth() * healthPerc);
         player.refreshDisplayName();
 
-        if (player instanceof ServerPlayer serverPlayer && getForm() != WerewolfForm.NONE && getForm() != WerewolfForm.HUMAN && Helper.isFullMoon(serverPlayer.level())) {
+        if (player instanceof ServerPlayer serverPlayer && !getForm().is(WerewolfForms.NONE.getKey()) && !getForm().is(WerewolfForms.HUMAN.getKey()) && Helper.isFullMoon(serverPlayer.level(), serverPlayer.blockPosition())) {
             ModAdvancements.TRIGGER_VAMPIRE_ACTION.get().trigger(serverPlayer, WerewolfActionCriterionTrigger.Action.TRANSFORM_FULL_MOON);
         }
         return IActionResult.SUCCESS;
@@ -137,7 +140,7 @@ public abstract class WerewolfFormAction extends DefaultWerewolfAction implement
     public void onDeactivated(IWerewolfPlayer werewolf) {
         Player player = werewolf.asEntity();
         float healthPerc = player.getHealth() / player.getMaxHealth();
-        ((WerewolfPlayer) werewolf).setForm(this.<WerewolfFormAction>holder(), WerewolfForm.NONE);
+        ((WerewolfPlayer) werewolf).setForm(this.<WerewolfFormAction>holder(), WerewolfForms.NONE);
         this.removeModifier(werewolf);
         player.setHealth(player.getMaxHealth() * healthPerc);
         player.refreshDisplayName();
@@ -148,7 +151,7 @@ public abstract class WerewolfFormAction extends DefaultWerewolfAction implement
 
     @Override
     public void onReActivatedServer(IWerewolfPlayer werewolf) {
-        ((WerewolfPlayer) werewolf).setForm(this.<WerewolfFormAction>holder(), this.form);
+        ((WerewolfPlayer) werewolf).setForm(this.holder(), this.form);
         werewolf.asEntity().refreshDisplayName();
     }
 
@@ -219,19 +222,19 @@ public abstract class WerewolfFormAction extends DefaultWerewolfAction implement
         if (player instanceof ServerPlayer && (!PermissionAPI.getPermission((ServerPlayer) player, Permissions.TRANSFORMATION) || !PermissionAPI.getPermission((ServerPlayer) player, Permissions.FORM))) {
             return IActionResult.DISALLOWED_PERMISSION;
         }
-        if (player.isPassenger() && !this.form.isHumanLike()) return IActionResult.RESTRICTED;
+        if (player.isPassenger() && !this.form.is(WerewolfFormTags.HUMAN_LIKE)) return IActionResult.RESTRICTED;
         boolean active = werewolf.getActionHandler().isActionActive(this.<ILastingAction<IWerewolfPlayer>>holder());
         if (active) {
-            if (Helper.isFullMoon(player.level())) {
+            if (Helper.isFullMoon(player.level(), player.blockPosition())) {
                 return (werewolf.getSkillHandler().isSkillEnabled(ModSkills.FREE_WILL)) ? IActionResult.SUCCESS : IActionResult.RESTRICTED;
             } else {
                 return IActionResult.SUCCESS;
             }
         } else {
-            if (this.form.getSize(werewolf.asEntity().getPose()).map(dimensions -> dimensions.makeBoundingBox(werewolf.asEntity().position())).filter(s -> werewolf.asEntity().level().collidesWithSuffocatingBlock(werewolf.asEntity(), s)).isPresent()) {
+            if (this.form.value().getSize(werewolf.asEntity().getPose()).map(dimensions -> dimensions.makeBoundingBox(werewolf.asEntity().position())).filter(s -> werewolf.asEntity().level().collidesWithSuffocatingBlock(werewolf.asEntity(), s)).isPresent()) {
                 return IActionResult.RESTRICTED;
             }
-            if (werewolf.getForm().isTransformed()) {
+            if (werewolf.getForm().is(WerewolfFormTags.TRANSFORMED)) {
                 return IActionResult.SUCCESS;
             } else {
                 if (player.level().getBiome(player.blockPosition()).is(ModBiomes.WEREWOLF_FOREST)) {
@@ -264,7 +267,7 @@ public abstract class WerewolfFormAction extends DefaultWerewolfAction implement
         return limit;
     }
 
-    public WerewolfForm getForm() {
+    public Holder<WerewolfForm> getForm() {
         return form;
     }
 

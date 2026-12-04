@@ -26,8 +26,6 @@ import java.util.stream.Stream;
  */
 public class ModItemModelGenerator extends ItemModelGenerators {
 
-    private static final ModelTemplate DIFFUSER_CORE = new ModelTemplate(Optional.of(vLoc("item/garlic_diffuser_core")), Optional.empty(), TextureSlot.TEXTURE);
-
     public ModItemModelGenerator(ItemModelGenerators generator) {
         super(generator.itemModelOutput, generator.modelOutput);
     }
@@ -38,7 +36,6 @@ public class ModItemModelGenerator extends ItemModelGenerators {
                 ModItems.SILVER_INGOT,
                 ModItems.LIVER,
                 ModItems.CRACKED_BONE,
-                ModItems.INJECTION_UN_WEREWOLF,
                 ModItems.WEREWOLF_TOOTH,
                 ModItems.WEREWOLF_MINION_CHARM,
                 ModItems.WEREWOLF_MINION_UPGRADE_SIMPLE,
@@ -71,11 +68,11 @@ public class ModItemModelGenerator extends ItemModelGenerators {
                 ModItems.WHITE_PELT_UPGRADE_SMITHING_TEMPLATE,
                 ModItems.WOLFSBANE_FINDER,
                 ModItems.RAW_SILVER,
-                // since 1.21.5 spawn eggs use their own flat texture instead of a tinted template
                 ModItems.WEREWOLF_BEAST_SPAWN_EGG,
                 ModItems.WEREWOLF_SURVIVALIST_SPAWN_EGG,
                 ModItems.HUMAN_WEREWOLF_SPAWN_EGG,
-                ModItems.ALPHA_WEREWOLF_SPAWN_EGG
+                ModItems.ALPHA_WEREWOLF_SPAWN_EGG,
+                ModItems.TASK_MASTER_WEREWOLF_SPAWN_EGG
         ).map(Supplier::get).forEach(item -> this.generateFlatItem(item, ModelTemplates.FLAT_ITEM));
 
         Stream.<Supplier<? extends Item>>of(
@@ -90,38 +87,16 @@ public class ModItemModelGenerator extends ItemModelGenerators {
         this.accessory(ModItems.CHARM_BRACELET.get(), "charm_bracelet");
         this.accessory(ModItems.BONE_NECKLACE.get(), "bone_necklace");
 
-        this.diffuserCore(ModItems.WOLFSBANE_DIFFUSER_CORE.get(), modLoc("block/wolfsbane_diffuser_inside"));
-        this.diffuserCore(ModItems.WOLFSBANE_DIFFUSER_CORE_IMPROVED.get(), modLoc("block/wolfsbane_diffuser_improved_inside"));
 
-        this.flatWithTexture(ModItems.CROSSBOW_ARROW_SILVER_BOLT.get(), vLoc("item/quarrel"));
-    }
 
-    protected static Identifier vLoc(String string) {
-        return WIdentifier.loc("vampirism", string);
     }
 
     protected static Identifier modLoc(String string) {
         return WIdentifier.mod(string);
     }
 
-    protected void blockLayer(ItemLike block) {
-        Item item = block.asItem();
-        this.itemModelOutput.accept(item, ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(item), TextureMapping.layer0(TextureMapping.getBlockTexture((Block) block)), this.modelOutput)));
-    }
-
-    /**
-     * Two layered refinement item, the second layer is tinted by the refinement rarity
-     */
     protected void accessory(Item item, String texture) {
         Identifier model = ModelTemplates.TWO_LAYERED_ITEM.create(item, TextureMapping.layered(new Material(modLoc("item/" + texture + "_layer0")), new Material(modLoc("item/" + texture + "_layer1"))), this.modelOutput);
         this.itemModelOutput.accept(item, ItemModelUtils.tintedModel(model, BLANK_LAYER, new RefinementTint()));
-    }
-
-    protected void flatWithTexture(Item item, Identifier texture) {
-        this.itemModelOutput.accept(item, ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(item), TextureMapping.layer0(new Material(texture)), this.modelOutput)));
-    }
-
-    protected void diffuserCore(Item item, Identifier texture) {
-        this.itemModelOutput.accept(item, ItemModelUtils.plainModel(DIFFUSER_CORE.create(ModelLocationUtils.getModelLocation(item), new TextureMapping().put(TextureSlot.TEXTURE, new Material(texture)), this.modelOutput)));
     }
 }

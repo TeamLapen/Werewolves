@@ -1,5 +1,5 @@
 {
-  "parent": "werewolves:little_red_riding_hood",
+  "parent": "werewolves:little_pigs",
   "criteria": {
     "faction": {
       "conditions": {

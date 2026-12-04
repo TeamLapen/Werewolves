@@ -11,9 +11,6 @@
     },
     {
       "type": "factionapi:item",
-      "description": {
-        "translate": "item.minecraft.gold_ingot"
-      },
       "id": "minecraft:gold_ingot",
       "item": {
         "count": 64,
@@ -24,25 +21,22 @@
       "type": "factionapi:entity_type",
       "amount": 50,
       "description": {
-        "translate": "task_tag.vampirism.hunter"
+        "translate": "task_tag.minecraft.illager"
       },
-      "entityType": "vampirism:hunter",
-      "id": "vampirism:hunter"
+      "entityType": "minecraft:illager",
+      "id": "minecraft:illager"
     },
     {
       "type": "factionapi:entity_type",
       "amount": 50,
       "description": {
-        "translate": "task_tag.vampirism.vampire"
+        "translate": "task_tag.minecraft.undead"
       },
-      "entityType": "vampirism:vampire",
-      "id": "vampirism:vampire"
+      "entityType": "minecraft:undead",
+      "id": "minecraft:undead"
     },
     {
       "type": "factionapi:item",
-      "description": {
-        "translate": "item.werewolves.werewolf_tooth"
-      },
       "id": "werewolves:werewolf_tooth",
       "item": {
         "count": 4,

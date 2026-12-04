@@ -1,6 +1,6 @@
 package de.teamlapen.werewolves.common.core;
 
-import de.teamlapen.vampirism.common.world.entity.hunter.BasicHunterEntity;
+import de.teamlapen.faction.common.event.PlayerEventHandlerEvent;
 import de.teamlapen.werewolves.api.WEnums;
 import de.teamlapen.werewolves.api.WIdentifier;
 import de.teamlapen.werewolves.common.world.entities.AggressiveWolfEntity;
@@ -32,7 +32,7 @@ public class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<BasicWerewolfEntity.Beast>> WEREWOLF_BEAST = prepareEntityType("werewolf_beast", () -> EntityType.Builder.of(BasicWerewolfEntity.Beast::new, WEnums.WEREWOLF_CATEGORY.getValue()).sized(0.8f, 2f), true);
     public static final DeferredHolder<EntityType<?>, EntityType<BasicWerewolfEntity.Survivalist>> WEREWOLF_SURVIVALIST = prepareEntityType("werewolf_survivalist", () -> EntityType.Builder.of(BasicWerewolfEntity.Survivalist::new, WEnums.WEREWOLF_CATEGORY.getValue()).sized(0.8f, 1f), true);
-    public static final DeferredHolder<EntityType<?>, EntityType<HumanWerewolfEntity>> HUMAN_WEREWOLF = prepareEntityType("human_werewolf", () -> EntityType.Builder.of(HumanWerewolfEntity::new, MobCategory.CREATURE).sized(0.6f, 1.9f), true);
+    public static final DeferredHolder<EntityType<?>, EntityType<HumanWerewolfEntity>> HUMAN_WEREWOLF = prepareEntityType("human_werewolf", () -> EntityType.Builder.of(HumanWerewolfEntity::new, WEnums.WEREWOLF_CATEGORY.getValue()).sized(0.6f, 1.9f), true);
     public static final DeferredHolder<EntityType<?>, EntityType<WerewolfTaskMasterEntity>> TASK_MASTER_WEREWOLF = prepareEntityType("task_master_werewolf", () -> EntityType.Builder.of(WerewolfTaskMasterEntity::new, WEnums.WEREWOLF_CATEGORY.getValue()).sized(0.6f, 1.95f), true);
     public static final DeferredHolder<EntityType<?>, EntityType<AggressiveWolfEntity>> WOLF = prepareEntityType("wolf", () -> EntityType.Builder.of(AggressiveWolfEntity::new, MobCategory.AMBIENT).sized(0.6F, 0.85F), false);
     public static final DeferredHolder<EntityType<?>, EntityType<WerewolfMinionEntity>> WEREWOLF_MINION = prepareEntityType("werewolf_minion", () -> EntityType.Builder.of(WerewolfMinionEntity::new, MobCategory.CREATURE).sized(0.6f, 1.95f), false);
@@ -41,19 +41,6 @@ public class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Boat>> MAGIC_BOAT = registerEntityType("magic_boat", EntityType.boatFactory(ModItems.MAGIC_BOAT::get), MobCategory.MISC, x -> x.sized(1.375f,0.5625f).noLootTable().eyeHeight(0.5625f).clientTrackingRange(10).noSummon());
     public static final DeferredHolder<EntityType<?>, EntityType<ChestBoat>> JACARANDA_CHEST_BOAT = registerEntityType("jacarana_chest_boat", EntityType.chestBoatFactory(ModItems.JACARANDA_CHEST_BOAT::get), MobCategory.MISC, x -> x.sized(1.375f,0.5625f).noLootTable().eyeHeight(0.5625f).clientTrackingRange(10).noSummon());
     public static final DeferredHolder<EntityType<?>, EntityType<ChestBoat>> MAGIC_CHEST_BOAT = registerEntityType("magic_chest_boat", EntityType.chestBoatFactory(ModItems.MAGIC_CHEST_BOAT::get), MobCategory.MISC, x -> x.sized(1.375f,0.5625f).noLootTable().eyeHeight(0.5625f).clientTrackingRange(10).noSummon());
-
-    public static class V {
-        public static final DeferredHolder<EntityType<?>, EntityType<BasicHunterEntity>> HUNTER = DeferredHolder.create(ResourceKey.create(Registries.ENTITY_TYPE, WIdentifier.loc("vampirism", "hunter")));
-        public static final DeferredHolder<EntityType<?>, EntityType<BasicHunterEntity.IMob>> HUNTER_IMOB = DeferredHolder.create(ResourceKey.create(Registries.ENTITY_TYPE, WIdentifier.loc("vampirism", "hunter_imob")));
-
-        private static void init() {
-
-        }
-    }
-
-    static {
-        V.init();
-    }
 
     static void register(IEventBus bus) {
         ENTITY_TYPES.register(bus);
@@ -96,6 +83,10 @@ public class ModEntities {
         event.add(EntityType.PLAYER, ModAttributes.TIME_REGAIN);
         event.add(EntityType.PLAYER, ModAttributes.FOOD_CONSUMPTION);
         event.add(EntityType.PLAYER, ModAttributes.FOOD_GAIN);
+    }
+
+    public static void registerPlayerEventHandler(PlayerEventHandlerEvent event) {
+        event.addAttachmentListener(ModAttachments.WEREWOLF_PLAYER);
     }
 
     public static Set<EntityType<?>> getAllEntities() {

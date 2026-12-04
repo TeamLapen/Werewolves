@@ -1,7 +1,7 @@
 package de.teamlapen.werewolves.data.provider;
 
-import de.teamlapen.vampirism.data.ModBlockFamilies;
 import de.teamlapen.werewolves.common.core.ModRegistries;
+import de.teamlapen.werewolves.data.ModBlockFamilies;
 import de.teamlapen.werewolves.util.REFERENCE;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
@@ -22,6 +22,8 @@ public class ModDataProvider {
     @SuppressWarnings("UnreachableCode")
     @SubscribeEvent
     public static void gatherData(final GatherDataEvent.Client event) {
+        // integration data runs (e.g. runDataVampirism) only generate their own data
+        if (System.getProperty("werewolves.datagen.integration") != null) return;
         DataGenerator generator = event.getGenerator();
         PackOutput packOutput = generator.getPackOutput();
         CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
@@ -35,13 +37,7 @@ public class ModDataProvider {
         generator.addProvider(true, LootTablesProvider.getProvider(packOutput, lookupProvider));
         generator.addProvider(true, new ModGlobalLootModifierProvider(packOutput, lookupProvider));
         generator.addProvider(true, new ModAdvancementProvider(packOutput, lookupProvider));
-        generator.addProvider(true, new ModDataMapProvider(packOutput, lookupProvider));
         generator.addProvider(true, new ModModelProvider(packOutput));
+        generator.addProvider(true, new ModEquipmentAssetProvider(packOutput));
     }
-
-//    private static CompletableFuture<HolderLookup.Provider> addVampirismRegistries(CompletableFuture<HolderLookup.Provider> lookupProvider, PackOutput packOutput) {
-//        DatapackBuiltinEntriesProvider vampirism = new DatapackBuiltinEntriesProvider(packOutput, lookupProvider, de.teamlapen.vampirism.core.ModRegistries.DATA_BUILDER, Set.of(de.teamlapen.vampirism.REFERENCE.MODID));
-//        //noinspection DataFlowIssue
-//        return ((RegistriesDatapackGeneratorAccessor) vampirism).getRegistries();
-//    }
 }

@@ -6,7 +6,9 @@ import de.teamlapen.werewolves.client.model.WerewolfBeastModel;
 import de.teamlapen.werewolves.client.model.WerewolfEarsModel;
 import de.teamlapen.werewolves.client.model.WerewolfSurvivalistModel;
 import de.teamlapen.werewolves.client.model.armor.WolfHeadModel;
-import de.teamlapen.werewolves.client.render.*;
+import de.teamlapen.werewolves.client.renderer.entities.HumanWerewolfRenderer;
+import de.teamlapen.werewolves.client.renderer.entities.WerewolfEntityRenderer;
+import de.teamlapen.werewolves.client.renderer.entities.WerewolfTaskMasterRenderer;
 import de.teamlapen.werewolves.common.core.ModEntities;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
@@ -35,13 +37,14 @@ public class ModModelRender {
         event.registerEntityRenderer(ModEntities.JACARANDA_CHEST_BOAT.get(), context -> new BoatRenderer(context, JACARANDA_CHEST_BOAT));
         event.registerEntityRenderer(ModEntities.MAGIC_BOAT.get(), context -> new BoatRenderer(context, MAGIC_BOAT));
         event.registerEntityRenderer(ModEntities.MAGIC_CHEST_BOAT.get(), context -> new BoatRenderer(context, MAGIC_CHEST_BOAT));
-        event.registerEntityRenderer(ModEntities.ALPHA_WEREWOLF.get(), WerewolfAlphaRenderer::new);
-        event.registerEntityRenderer(ModEntities.WEREWOLF_BEAST.get(), WerewolfBeastRenderer::new);
-        event.registerEntityRenderer(ModEntities.WEREWOLF_SURVIVALIST.get(), WerewolfSurvivalistRenderer::new);
+        event.registerEntityRenderer(ModEntities.ALPHA_WEREWOLF.get(), WerewolfEntityRenderer::new);
+        event.registerEntityRenderer(ModEntities.WEREWOLF_BEAST.get(), WerewolfEntityRenderer::new);
+        event.registerEntityRenderer(ModEntities.WEREWOLF_SURVIVALIST.get(), WerewolfEntityRenderer::new);
         event.registerEntityRenderer(ModEntities.HUMAN_WEREWOLF.get(), HumanWerewolfRenderer::new);
         event.registerEntityRenderer(ModEntities.WOLF.get(), WolfRenderer::new);
         event.registerEntityRenderer(ModEntities.TASK_MASTER_WEREWOLF.get(), WerewolfTaskMasterRenderer::new);
-        event.registerEntityRenderer(ModEntities.WEREWOLF_MINION.get(), WerewolfMinionRenderer::new);
+        // minions applied their scale twice before the form renderers were used, keep their size
+        event.registerEntityRenderer(ModEntities.WEREWOLF_MINION.get(), context -> new WerewolfEntityRenderer<>(context, scale -> scale * scale));
     }
 
     @ApiStatus.Internal

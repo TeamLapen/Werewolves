@@ -1,12 +1,7 @@
 package de.teamlapen.werewolves.client.model;
 
-import net.minecraft.resources.Identifier;
-
-import de.teamlapen.werewolves.client.render.state.WerewolfRenderState;
-
 import com.mojang.blaze3d.vertex.PoseStack;
-import de.teamlapen.werewolves.api.WIdentifier;
-import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.client.renderer.entities.WerewolfRenderState;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
@@ -16,7 +11,6 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.List;
 
 /**
  * Model made by Rebel
@@ -188,10 +182,6 @@ public class WerewolfBeastModel extends WerewolfBaseModel {
         return this.armLeft2;
     }
 
-
-
-
-
     @SuppressWarnings("DuplicatedCode")
     @Override
     public void setupAnim(@Nonnull WerewolfRenderState state) {
@@ -286,7 +276,6 @@ public class WerewolfBeastModel extends WerewolfBaseModel {
             }
         }
 
-
         this.earLeft.xRot = -0.4886921905584123F;
         this.earLeft.xRot += Mth.cos(ageInTicks * 0.1F) * 0.07F;
 
@@ -316,22 +305,9 @@ public class WerewolfBeastModel extends WerewolfBaseModel {
         this.head.translateAndRotate(stack);
     }
 
-    @Nonnull
-    public static List<Identifier> getBeastTextures() {
-        List<Identifier> locs = getTextures("textures/entity/werewolf/beast");
-        if (locs.size() < WerewolfForm.BEAST.getSkinTypes()) {
-            for (int i = locs.size(); i < WerewolfForm.BEAST.getSkinTypes(); i++) {
-                Identifier s = WIdentifier.mod("textures/entity/werewolf/beast/beast_" + i + ".png");
-                locs.add(s);
-            }
-        }
-        return locs;
-    }
-
     @Override
     protected @NotNull ModelPart getArm(@NotNull HumanoidArm pSide) {
         return pSide == HumanoidArm.LEFT ? this.rightArm : this.leftArm;
     }
-
 
 }

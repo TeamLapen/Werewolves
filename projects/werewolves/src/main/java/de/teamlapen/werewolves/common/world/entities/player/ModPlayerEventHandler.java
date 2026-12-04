@@ -1,27 +1,20 @@
 package de.teamlapen.werewolves.common.world.entities.player;
 
-import net.minecraft.world.item.equipment.Equippable;
-
-import net.minecraft.core.component.DataComponents;
-
-import de.teamlapen.faction.api.factions.IPlayableFaction;
 import de.teamlapen.faction.api.factions.skills.ISkillHandler;
-import de.teamlapen.faction.common.factions.FactionPlayerHandler;
-import de.teamlapen.faction.common.factions.actions.ActionHandler;
-import de.teamlapen.werewolves.common.advancements.criterion.WerewolfActionCriterionTrigger;
-import de.teamlapen.werewolves.api.WReference;
 import de.teamlapen.werewolves.api.entities.player.IWerewolfPlayer;
-import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfFormTags;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.api.items.ISilverItem;
-import de.teamlapen.werewolves.common.core.*;
+import de.teamlapen.werewolves.common.advancements.criterion.WerewolfActionCriterionTrigger;
 import de.teamlapen.werewolves.common.config.ModConfig;
+import de.teamlapen.werewolves.common.core.*;
+import de.teamlapen.werewolves.common.tags.ModDamageTypeTags;
 import de.teamlapen.werewolves.common.util.ArmorUtil;
 import de.teamlapen.werewolves.common.world.effects.SilverEffect;
-import de.teamlapen.werewolves.common.world.effects.inst.UnWerewolfEffectInstance;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
-import de.teamlapen.werewolves.common.world.entities.werewolf.WerewolfBaseEntity;
-import de.teamlapen.werewolves.mixin.LivingEntityAccessor;
+import de.teamlapen.werewolves.misc.mixin.LivingEntityAccessor;
 import de.teamlapen.werewolves.util.Helper;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,17 +26,18 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.living.*;
-import net.neoforged.neoforge.event.entity.player.*;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerFlyableFallEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-
-import java.util.stream.StreamSupport;
 
 public class ModPlayerEventHandler {
 
@@ -80,7 +74,7 @@ public class ModPlayerEventHandler {
                 werewolf.getActionHandler().deactivateAction(ModActions.LEAP, false, true);
             }
 
-            if (werewolf.getForm().isTransformed() && werewolf.getSkillHandler().isSkillEnabled(ModSkills.JUMP)) {
+            if (werewolf.getForm().is(WerewolfFormTags.TRANSFORMED) && werewolf.getSkillHandler().isSkillEnabled(ModSkills.JUMP)) {
                 event.setDistance(event.getDistance() - 0.5f);
             }
 
@@ -92,17 +86,17 @@ public class ModPlayerEventHandler {
         if (event.getSlot() == EquipmentSlot.MAINHAND && event.getEntity() instanceof Player player) {
             WerewolfPlayer.get(player).checkToolDamage(event.getFrom(), event.getTo(), false);
         }
-        if (event.getEntity() instanceof ServerPlayer serverPlayer && WerewolfPlayer.get(serverPlayer) instanceof WerewolfPlayer werewolfPlayer && werewolfPlayer.getForm() == WerewolfForm.HUMAN && event.getSlot().isArmor() && !event.getTo().isEmpty()) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer && WerewolfPlayer.get(serverPlayer) instanceof WerewolfPlayer werewolfPlayer && werewolfPlayer.getForm().is(WerewolfForms.HUMAN.getKey()) && event.getSlot().isArmor() && !event.getTo().isEmpty()) {
             ModAdvancements.TRIGGER_VAMPIRE_ACTION.get().trigger(serverPlayer, WerewolfActionCriterionTrigger.Action.ARMOR_PARTIAL);
         }
     }
 
     @SubscribeEvent
     public void onJump(LivingEvent.LivingJumpEvent event) {
-        if (event.getEntity() instanceof Player) {
-            if (Helper.isWerewolf(((Player) event.getEntity()))) {
+        if (event.getEntity() instanceof Player player) {
+            if (Helper.isWerewolf(player)) {
                 LivingEntity entity = event.getEntity();
-                WerewolfPlayer werewolf = WerewolfPlayer.get(((Player) entity));
+                WerewolfPlayer werewolf = WerewolfPlayer.get(player);
                 if (werewolf.getSkillHandler().isSkillEnabled(ModSkills.WOLF_PAWN)) {
                     Vec3 motion = entity.getDeltaMovement().multiply(1.1, 1.2, 1.1);
                     entity.setDeltaMovement(motion);
@@ -114,12 +108,12 @@ public class ModPlayerEventHandler {
                         werewolf.getSpecialAttributes().leap = true;
                         Vec3 viewVector = entity.getViewVector(0);
                         Vec3 leap = new Vec3(viewVector.x, ((LivingEntityAccessor) entity).getJumpPower$werewolves() * 0.5, viewVector.z);
-                        float leapModifier = werewolf.getForm().getLeapModifier();
+                        float leapModifier = werewolf.getForm().value().getLeapModifier();
                         entity.addDeltaMovement(leap.multiply(leapModifier, leapModifier, leapModifier));
                     }
                 }
 
-                if (werewolf.getForm().isTransformed() && werewolf.getSkillHandler().isSkillEnabled(ModSkills.JUMP)) {
+                if (werewolf.getForm().is(WerewolfFormTags.TRANSFORMED) && werewolf.getSkillHandler().isSkillEnabled(ModSkills.JUMP)) {
                     entity.addDeltaMovement(new Vec3(0, 0.5 * 0.1,0));
                 }
             }
@@ -131,44 +125,6 @@ public class ModPlayerEventHandler {
         if (!event.getEntity().level().isClientSide() && event.getEntity().getEffect(ModEffects.LUPUS_SANGUINEM) != null) {
             event.getEntity().getEffect(ModEffects.LUPUS_SANGUINEM).getEffect().value().applyEffectTick((ServerLevel) event.getEntity().level(), event.getEntity(), 0);
             event.getEntity().removeEffect(ModEffects.LUPUS_SANGUINEM);
-        }
-    }
-
-    @SubscribeEvent
-    public void onItemUseEntity(PlayerInteractEvent.EntityInteract event) {
-        if (event.getEntity().getItemInHand(event.getHand()).getItem() == ModItems.V.INJECTION_EMPTY.get()) {
-            if (event.getTarget() instanceof WerewolfBaseEntity) {
-                event.getEntity().getItemInHand(event.getHand()).shrink(1);
-                event.getEntity().addItem(ModItems.INJECTION_UN_WEREWOLF.get().getDefaultInstance());
-            }
-        }
-    }
-
-    @SubscribeEvent
-    public void onItemUseBlock(PlayerInteractEvent.RightClickBlock event) {
-        Player player = event.getEntity();
-        if (player.getItemInHand(event.getHand()).getItem() == ModItems.INJECTION_UN_WEREWOLF.get()) {
-            if (event.getLevel().getBlockState(event.getPos()).getBlock() == ModBlocks.V.MED_CHAIR.get()) {
-                ItemStack stack = player.getItemInHand(event.getHand());
-                if (player.isAlive()) {
-                    var faction = FactionPlayerHandler.get(event.getEntity());
-                    if (faction.isInFaction(ModFactions.WEREWOLF)) {
-                        if (player.getEffect(ModEffects.UN_WEREWOLF) == null) {
-                            player.addEffect(new UnWerewolfEffectInstance(2000));
-                            stack.shrink(1);
-                            if (stack.isEmpty()) {
-                                player.getInventory().removeItem(stack);
-                            }
-                        } else {
-                            player.sendOverlayMessage(Component.translatable("text.werewolves.injection.in_use"));
-                        }
-                    } else {
-                        player.sendOverlayMessage(Component.translatable("text.werewolves.injection.not_use"));
-                    }
-                }
-            }
-            event.setCancellationResult(InteractionResult.SUCCESS);
-            event.setCanceled(true);
         }
     }
 
@@ -188,10 +144,8 @@ public class ModPlayerEventHandler {
     public void playerSize(EntityEvent.Size event) {
         // we check for the attribute map, then we are no longer in the entity constructor
         //noinspection ConstantValue
-        if (event.getEntity() instanceof Player player && player.getAttributes() != null && event.getEntity().isAlive()) {
-            WerewolfPlayer.get(((Player) event.getEntity())).getForm().getSize(event.getPose()).ifPresent(size -> {
-                event.setNewSize(size);
-            });
+        if (event.getEntity() instanceof Player player && player.getInventory() != null && event.getEntity().isAlive() && (!(player instanceof ServerPlayer serverPlayer) || serverPlayer.connection != null)) {
+            WerewolfPlayer.get(((Player) event.getEntity())).getForm().value().getSize(event.getPose()).ifPresent(event::setNewSize);
         }
     }
 
@@ -200,11 +154,11 @@ public class ModPlayerEventHandler {
         if (event.getEntity() instanceof Player player && Helper.isWerewolf(player)) {
             WerewolfPlayer werewolf = WerewolfPlayer.get(player);
             ISkillHandler<IWerewolfPlayer> skillHandler = werewolf.getSkillHandler();
-            if (event.getSource().is(ModTags.DamageTypes.WEREWOLF_FUR_IMMUNE) && werewolf.getForm().isTransformed() && skillHandler.isSkillEnabled(ModSkills.WOLF_PAWN)) {
+            if (event.getSource().is(ModDamageTypeTags.WEREWOLF_FUR_IMMUNE) && werewolf.getForm().is(WerewolfFormTags.TRANSFORMED) && skillHandler.isSkillEnabled(ModSkills.WOLF_PAWN)) {
                 event.setCanceled(true);
             }
 
-            if (werewolf.getForm() == WerewolfForm.SURVIVALIST) {
+            if (werewolf.getForm().is(WerewolfForms.SURVIVALIST.getKey())) {
                 if (player.getDeltaMovement().lengthSqr() > 0.01 && skillHandler.isSkillEnabled(ModSkills.ARROW_AWARENESS) && event.getSource().is(DamageTypes.ARROW) && event.getEntity().getRandom().nextFloat() < 0.4) {
                     event.setCanceled(true);
                 } else if (player.isSprinting() && event.getSource().getEntity() != null && skillHandler.isSkillEnabled(ModSkills.MOVEMENT_TACTICS)) {
@@ -242,7 +196,7 @@ public class ModPlayerEventHandler {
 
     @SubscribeEvent
     public void onMountEvent(EntityMountEvent event) {
-        if (event.isMounting() && event.getEntityMounting() instanceof Player player && WerewolfPlayer.get(player).getForm().isHumanLike()) {
+        if (event.isMounting() && event.getEntityMounting() instanceof Player player && WerewolfPlayer.get(player).getForm().is(WerewolfFormTags.HUMAN_LIKE)) {
             event.setCanceled(true);
             ((Player) event.getEntityMounting()).sendOverlayMessage(Component.translatable("text.werewolves.nomount.transformed"));
         }
@@ -252,7 +206,7 @@ public class ModPlayerEventHandler {
     public void isCorrectToolForDrop(PlayerEvent.HarvestCheck event) {
         if(!event.canHarvest() && Helper.isWerewolf(event.getEntity())) {
             WerewolfPlayer werewolf = WerewolfPlayer.get(event.getEntity());
-            if (werewolf.getForm().isTransformed()) {
+            if (werewolf.getForm().is(WerewolfFormTags.TRANSFORMED)) {
                 event.setCanHarvest(event.getEntity().getMainHandItem().isEmpty() && werewolf.getDigDropTier().map(tier -> !event.getTargetBlock().is(tier.invalidBlocks())).orElse(false)
                         && (event.getTargetBlock().is(BlockTags.MINEABLE_WITH_PICKAXE)
                         || event.getTargetBlock().is(BlockTags.MINEABLE_WITH_SHOVEL)

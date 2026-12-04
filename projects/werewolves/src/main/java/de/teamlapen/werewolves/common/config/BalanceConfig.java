@@ -162,6 +162,7 @@ public class BalanceConfig {
         public final ModConfigSpec.IntValue sense_radius;
         public final ModConfigSpec.IntValue sense_duration;
         public final ModConfigSpec.IntValue sense_cooldown;
+        public final ModConfigSpec.IntValue sense_distance_sq;
 
         //stun bite skill
         public final ModConfigSpec.IntValue stun_bite_duration;
@@ -175,6 +176,8 @@ public class BalanceConfig {
         //fear action
         public final ModConfigSpec.BooleanValue fear_action_enabled;
         public final ModConfigSpec.IntValue fear_action_cooldown;
+        public final ModConfigSpec.IntValue fear_action_duration;
+        public final ModConfigSpec.IntValue fear_action_radius;
 
         //hide name action
         public final ModConfigSpec.BooleanValue hide_name_enabled;
@@ -293,6 +296,9 @@ public class BalanceConfig {
             this.sense_radius = builder.defineInRange("sense_radius", 25, 1, 400);
             this.sense_duration = builder.comment("In seconds").defineInRange("sense_duration", 30, 1, Integer.MAX_VALUE);
             this.sense_cooldown = builder.comment("In seconds").defineInRange("sense_cooldown", 90, 1, Integer.MAX_VALUE);
+            this.sense_distance_sq = builder
+                    .comment("Squared distance within which entities are highlighted by the blood vision skill.")
+                    .defineInRange("sesne_distance_sq", 1600, 5, Integer.MAX_VALUE);
             builder.pop();
 
             builder.push("stun_bite");
@@ -310,6 +316,8 @@ public class BalanceConfig {
             builder.push("fear_action");
             this.fear_action_enabled = builder.define("fear_action_enabled", true);
             this.fear_action_cooldown = builder.comment("In seconds").defineInRange("fear_action_cooldown", 25, 1, Integer.MAX_VALUE);
+            this.fear_action_duration = builder.comment("Duration of the disorientation applied to nearby mobs", "In seconds").defineInRange("fear_action_duration", 7, 1, 10000);
+            this.fear_action_radius = builder.comment("Radius in blocks within which mobs are disoriented").defineInRange("fear_action_radius", 10, 1, 50);
             builder.pop();
 
             builder.push("hide_name");
@@ -415,16 +423,16 @@ public class BalanceConfig {
 
     public static class Blocks {
         public final ModConfigSpec.IntValue wolfsbaneDiffuserNormalDist;
+        public final ModConfigSpec.IntValue wolfsbaneDiffuserStrongDist;
         public final ModConfigSpec.IntValue wolfsbaneDiffuserLongDist;
-        public final ModConfigSpec.IntValue wolfsbaneDiffuserImprovedDist;
         public final ModConfigSpec.IntValue wolfsbaneDiffuserNormalDuration;
         public final ModConfigSpec.IntValue wolfsbaneDiffuserLongDuration;
         public final ModConfigSpec.IntValue wolfsbaneDiffuserImprovedDuration;
 
         public Blocks(ModConfigSpec.Builder builder) {
-            this.wolfsbaneDiffuserNormalDist = builder.comment("The chunk radius a normal diffusor affects. 0 results in a one chunk area.").defineInRange("wolfsbaneDiffuserNormalDist", 1, 0, 5);
-            this.wolfsbaneDiffuserLongDist = builder.comment("The chunk radius a long diffusor affects. 0 results in a one chunk area.").defineInRange("wolfsbaneDiffuserLongDist", 0, 0, 5);
-            this.wolfsbaneDiffuserImprovedDist = builder.comment("The chunk radius a improved diffusor affects. 0 results in a one chunk area.").defineInRange("wolfsbaneDiffuserImprovedDist", 2, 0, 5);
+            this.wolfsbaneDiffuserNormalDist = builder.comment("The chunk radius a normal diffuser affects. 0 results in a one chunk area. Only affects newly placed blocks.").defineInRange("wolfsbaneDiffuserNormalDist", 0, 0, 5);
+            this.wolfsbaneDiffuserStrongDist = builder.comment("The chunk radius a strong diffuser affects. 0 results in a one chunk area. Only affects newly placed blocks.").defineInRange("wolfsbaneDiffuserStrongDist", 1, 0, 5);
+            this.wolfsbaneDiffuserLongDist = builder.comment("The chunk radius a long diffuser affects. 0 results in a one chunk area. Only affects newly placed blocks.").defineInRange("wolfsbaneDiffuserLongDist", 2, 0, 5);
 
             this.wolfsbaneDiffuserNormalDuration = builder.comment("The duration in seconds a normal diffusor is active per charge").defineInRange("wolfsbaneDiffuserNormalDuration", 600, 1, Integer.MAX_VALUE);
             this.wolfsbaneDiffuserLongDuration = builder.comment("The duration in seconds a long diffusor is active per charge").defineInRange("wolfsbaneDiffuserLongDuration", 1200, 1, Integer.MAX_VALUE);

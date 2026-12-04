@@ -3,12 +3,13 @@ package de.teamlapen.werewolves.common.world.entities.werewolf;
 import de.teamlapen.faction.common.world.entities.goals.LookAtClosestVisibleGoal;
 import de.teamlapen.werewolves.api.entities.werewolf.TransformType;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfTransformable;
 import de.teamlapen.werewolves.common.core.ModEntities;
 import de.teamlapen.werewolves.util.FormHelper;
 import de.teamlapen.werewolves.util.Helper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.Holder;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -30,7 +31,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class HumanWerewolfEntity extends PathfinderMob implements WerewolfTransformable {
@@ -69,8 +69,6 @@ public class HumanWerewolfEntity extends PathfinderMob implements WerewolfTransf
 
         this.goalSelector.addGoal(9, new RandomStrollGoal(this, 0.7));
         this.goalSelector.addGoal(10, new LookAtClosestVisibleGoal(this, Player.class, 20F, 0.6F));
-//        this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, HunterBaseEntity.class, 17F));
-//        this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, VampireBaseEntity.class, 17F));
         this.goalSelector.addGoal(10, new RandomLookAroundGoal(this));
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
@@ -94,7 +92,7 @@ public class HumanWerewolfEntity extends PathfinderMob implements WerewolfTransf
             ((Mob) werewolf).setLastHurtByMob(this.getTarget());
         }
         if (this.level().getGameTime() % 400 == 10) {
-            if (Helper.isFullMoon(this.level())) {
+            if (Helper.isFullMoon(this.level(), blockPosition())) {
                 this.transformToWerewolf(TransformType.FULL_MOON);
             }
             this.rage -= 2;
@@ -154,33 +152,33 @@ public class HumanWerewolfEntity extends PathfinderMob implements WerewolfTransf
     }
 
     @Override
-    public int getSkinType(@Nullable WerewolfForm form) {
+    public int getSkinType(@Nullable Holder<WerewolfForm> form) {
         int i = this.getEntityData().get(SKIN_TYPE);
         return Math.max(i, 0);
     }
 
     @Override
-    public int getEyeType(@Nullable WerewolfForm form) {
+    public int getEyeType(@Nullable Holder<WerewolfForm> form) {
         int i = this.getEntityData().get(EYE_TYPE);
         return Math.max(i, 0);
     }
 
     @Override
-    public void setSkinType(@org.jetbrains.annotations.Nullable WerewolfForm form, int skinType) {
-        if (this.getForm() == form) {
+    public void setSkinType(@org.jetbrains.annotations.Nullable Holder<WerewolfForm> form, int skinType) {
+        if (this.getForm().equals(form)) {
             this.getEntityData().set(SKIN_TYPE, skinType);
         }
     }
 
     @Override
-    public void setEyeType(@org.jetbrains.annotations.Nullable WerewolfForm form, int eyeType) {
-        if (this.getForm() == form) {
+    public void setEyeType(@org.jetbrains.annotations.Nullable Holder<WerewolfForm> form, int eyeType) {
+        if (this.getForm().equals(form)) {
             this.getEntityData().set(EYE_TYPE, eyeType);
         }
     }
 
     @Override
-    public boolean hasGlowingEyes(WerewolfForm form) {
+    public boolean hasGlowingEyes(Holder<WerewolfForm> form) {
         return this.getEntityData().get(GLOWING_EYES);
     }
 
@@ -210,11 +208,11 @@ public class HumanWerewolfEntity extends PathfinderMob implements WerewolfTransf
     }
 
     @Override
-    public WerewolfForm getForm() {
+    public Holder<WerewolfForm> getForm() {
         return switch (this.getEntityData().get(FORM)) {
-            case 0 -> WerewolfForm.BEAST;
-            case 1 -> WerewolfForm.SURVIVALIST;
-            default -> WerewolfForm.HUMAN;
+            case 0 -> WerewolfForms.BEAST;
+            case 1 -> WerewolfForms.SURVIVALIST;
+            default -> WerewolfForms.HUMAN;
         };
     }
 }

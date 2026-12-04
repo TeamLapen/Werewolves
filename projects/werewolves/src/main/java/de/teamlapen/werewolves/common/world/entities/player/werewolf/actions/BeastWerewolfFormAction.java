@@ -2,7 +2,7 @@ package de.teamlapen.werewolves.common.world.entities.player.werewolf.actions;
 
 import de.teamlapen.werewolves.api.WIdentifier;
 import de.teamlapen.werewolves.api.entities.player.IWerewolfPlayer;
-import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.common.config.ModConfig;
 import de.teamlapen.werewolves.common.core.ModActions;
 import de.teamlapen.werewolves.common.core.ModAttributes;
@@ -14,7 +14,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 public class BeastWerewolfFormAction extends WerewolfFormAction {
 
     public BeastWerewolfFormAction() {
-        super(WerewolfForm.BEAST);
+        super(WerewolfForms.BEAST);
         attributes.add(new Modifier.Builder(ModAttributes.BITE_DAMAGE, WIdentifier.mod("beast_form_claw_damage")).withValues(ModConfig.balance().SKILLS.beast_form_bite_damage, AttributeModifier.Operation.ADD_VALUE).build());
         attributes.add(new Modifier.Builder(Attributes.MAX_HEALTH, WIdentifier.mod("beast_form_health")).withDayModifier(0.5).withValues(ModConfig.balance().SKILLS.beast_form_health, AttributeModifier.Operation.ADD_VALUE).build());
         attributes.add(new Modifier.Builder(Attributes.ARMOR, WIdentifier.mod("beast_form_armor")).withDayModifier(0.7).withValues(ModConfig.balance().SKILLS.beast_form_armor, AttributeModifier.Operation.ADD_VALUE).build());

@@ -1,13 +1,14 @@
 package de.teamlapen.werewolves.common.core;
 
-import de.teamlapen.faction.api.world.items.IRefinementItem;
+import de.teamlapen.faction.api.world.items.AccessorySlotType;
 import de.teamlapen.faction.common.components.FactionRestriction;
-import de.teamlapen.vampirism.api.world.items.IItemWithTier;
-import de.teamlapen.vampirism.common.world.items.RefinementItem;
-import de.teamlapen.vampirism.common.world.items.consume.ModFoods;
+import de.teamlapen.faction.common.world.items.RefinementItem;
+import de.teamlapen.library.api.world.items.IItemWithTier;
 import de.teamlapen.faction.common.world.items.consume.FactionFoodList;
+import de.teamlapen.werewolves.common.tags.ModBlockTags;
+import de.teamlapen.werewolves.common.tags.ModFactionsTags;
+import de.teamlapen.werewolves.common.tags.ModItemTags;
 import net.minecraft.world.item.component.Consumables;
-import de.teamlapen.vampirism.common.world.items.crossbow.QuarrelItem;
 import de.teamlapen.werewolves.api.WIdentifier;
 import de.teamlapen.werewolves.common.world.items.*;
 import de.teamlapen.werewolves.common.misc.WerewolvesCreativeTab;
@@ -17,32 +18,29 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import org.jetbrains.annotations.ApiStatus;
 
 import java.util.*;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 @SuppressWarnings("unused")
 public class ModItems {
-    public static final ToolMaterial SILVER = new ToolMaterial(ModTags.Blocks.INCORRECT_FOR_SILVER_TOOL, 250,6.0f,2f,14, ModTags.Items.SILVER_REPAIRABLE);
+    public static final ToolMaterial SILVER = new ToolMaterial(ModBlockTags.INCORRECT_FOR_SILVER_TOOL, 250,6.0f,2f,14, ModItemTags.SILVER_REPAIRABLE);
 
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(REFERENCE.MODID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, REFERENCE.MODID);
 
     public static final ResourceKey<CreativeModeTab> CREATIVE_TAB_KEY = ResourceKey.create(Registries.CREATIVE_MODE_TAB, WIdentifier.mod("default"));
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CREATIVE_TAB = CREATIVE_TABS.register(CREATIVE_TAB_KEY.identifier().getPath(), () -> WerewolvesCreativeTab.builder().build());
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CREATIVE_TAB = CREATIVE_TABS.register(CREATIVE_TAB_KEY.identifier().getPath(), () -> WerewolvesCreativeTab.builder()
+            .withTabsBefore(WIdentifier.loc(REFERENCE.VMODID, REFERENCE.VMODID), WIdentifier.loc(REFERENCE.VMODID, REFERENCE.VMODID + "_hunter"), WIdentifier.loc(REFERENCE.VMODID, REFERENCE.VMODID + "_vampire"))
+            .build());
 
     public static final DeferredItem<Item> SILVER_INGOT = ITEMS.registerItem("silver_ingot", Item::new);
     public static final DeferredItem<HoeItem> SILVER_HOE = ITEMS.registerItem("silver_hoe", (props) -> new HoeItem(SILVER, -1, -1.0f, props));
@@ -50,11 +48,9 @@ public class ModItems {
     public static final DeferredItem<AxeItem> SILVER_AXE = ITEMS.registerItem("silver_axe", (props) -> new AxeItem(SILVER, 6.0f, -3.1f, props));
     public static final DeferredItem<Item> SILVER_PICKAXE = ITEMS.registerItem("silver_pickaxe", (props) -> new Item(props.pickaxe(SILVER, 1, -2.8f)));
     public static final DeferredItem<SilverSwordItem> SILVER_SWORD = ITEMS.registerItem("silver_sword", (props) -> new SilverSwordItem(props, SILVER, 3, -2.4f));
-    public static final DeferredItem<QuarrelItem> CROSSBOW_ARROW_SILVER_BOLT = ITEMS.registerItem("crossbow_arrow_silver_bolt", (props) -> new QuarrelItem(new SilverBehavior(), props));
     private static final FoodProperties LIVER_FOOD = new FoodProperties.Builder().nutrition(6).saturationModifier(0.4f).build();
-    public static final DeferredItem<Item> LIVER = ITEMS.registerItem("liver", props -> new Item(props.factions$factionFood(new FactionFoodList(LIVER_FOOD, ModFoods.vampireFood(LIVER_FOOD)), Consumables.defaultFood().build())));
+    public static final DeferredItem<Item> LIVER = ITEMS.registerItem("liver", props -> new Item(props.factions$factionFood(new FactionFoodList(LIVER_FOOD, List.of()), Consumables.defaultFood().build())));
     public static final DeferredItem<Item> CRACKED_BONE = ITEMS.registerItem("cracked_bone", Item::new);
-    public static final DeferredItem<UnWerewolfInjectionItem> INJECTION_UN_WEREWOLF = ITEMS.registerItem("injection_un_werewolf", UnWerewolfInjectionItem::new);
     public static final DeferredItem<WerewolfToothItem> WEREWOLF_TOOTH = ITEMS.registerItem("werewolf_tooth", WerewolfToothItem::new);
     public static final DeferredItem<Item> SILVER_NUGGET = ITEMS.registerItem("silver_nugget", Item::new);
     public static final DeferredItem<Item> RAW_SILVER = ITEMS.registerItem("raw_silver", Item::new);
@@ -75,10 +71,11 @@ public class ModItems {
     public static final DeferredItem<SpawnEggItem> WEREWOLF_SURVIVALIST_SPAWN_EGG = ITEMS.registerItem("werewolf_survivalist_spawn_egg", SpawnEggItem::new,(x) -> x.spawnEgg(ModEntities.WEREWOLF_SURVIVALIST.get()));
     public static final DeferredItem<SpawnEggItem> HUMAN_WEREWOLF_SPAWN_EGG = ITEMS.registerItem("human_werewolf_spawn_egg",SpawnEggItem::new,(x) -> x.spawnEgg(ModEntities.HUMAN_WEREWOLF.get()));
     public static final DeferredItem<SpawnEggItem> ALPHA_WEREWOLF_SPAWN_EGG = ITEMS.registerItem("alpha_werewolf_spawn_egg", SpawnEggItem::new,(x) -> x.spawnEgg(ModEntities.ALPHA_WEREWOLF.get()));
+    public static final DeferredItem<SpawnEggItem> TASK_MASTER_WEREWOLF_SPAWN_EGG = ITEMS.registerItem("task_master_werewolves_spawn_egg", SpawnEggItem::new,(x) -> x.spawnEgg(ModEntities.TASK_MASTER_WEREWOLF.get()));
 
-    public static final DeferredItem<RefinementItem> BONE_NECKLACE = ITEMS.registerItem("bone_necklace", (props) -> new RefinementItem(props, IRefinementItem.AccessorySlotType.AMULET), p -> FactionRestriction.builder(ModTags.Factions.IS_WEREWOLF).apply(p));
-    public static final DeferredItem<RefinementItem> CHARM_BRACELET = ITEMS.registerItem("charm_bracelet", (props) -> new RefinementItem(props, IRefinementItem.AccessorySlotType.RING), p -> FactionRestriction.builder(ModTags.Factions.IS_WEREWOLF).apply(p));
-    public static final DeferredItem<RefinementItem> DREAM_CATCHER = ITEMS.registerItem("dream_catcher", (props) -> new RefinementItem(props, IRefinementItem.AccessorySlotType.OBI_BELT), p -> FactionRestriction.builder(ModTags.Factions.IS_WEREWOLF).apply(p));
+    public static final DeferredItem<RefinementItem> BONE_NECKLACE = ITEMS.registerItem("bone_necklace", (props) -> new RefinementItem(props, AccessorySlotType.AMULET), p -> FactionRestriction.builder(ModFactionsTags.IS_WEREWOLF).apply(p));
+    public static final DeferredItem<RefinementItem> CHARM_BRACELET = ITEMS.registerItem("charm_bracelet", (props) -> new RefinementItem(props, AccessorySlotType.RING), p -> FactionRestriction.builder(ModFactionsTags.IS_WEREWOLF).apply(p));
+    public static final DeferredItem<RefinementItem> DREAM_CATCHER = ITEMS.registerItem("dream_catcher", (props) -> new RefinementItem(props, AccessorySlotType.OBI_BELT), p -> FactionRestriction.builder(ModFactionsTags.IS_WEREWOLF).apply(p));
 
     public static final DeferredItem<SilverArmorItem> SILVER_HELMET = ITEMS.registerItem("silver_helmet", (props) -> new SilverArmorItem(ArmorType.HELMET, props.durability(ArmorType.CHESTPLATE.getDurability(15))));
     public static final DeferredItem<SilverArmorItem> SILVER_CHESTPLATE = ITEMS.registerItem("silver_chestplate", (props) -> new SilverArmorItem(ArmorType.CHESTPLATE, props.durability(ArmorType.CHESTPLATE.getDurability(15))));
@@ -96,8 +93,6 @@ public class ModItems {
     public static final DeferredItem<BoatItem> JACARANDA_CHEST_BOAT = ITEMS.registerItem("jacaranda_chest_boat", (props) -> new BoatItem(ModEntities.JACARANDA_CHEST_BOAT.get(), props.stacksTo(1)));
     public static final DeferredItem<BoatItem> MAGIC_CHEST_BOAT = ITEMS.registerItem("magic_chest_boat", (props) -> new BoatItem(ModEntities.MAGIC_CHEST_BOAT.get(), props.stacksTo(1)));
 
-    public static final DeferredItem<Item> WOLFSBANE_DIFFUSER_CORE = ITEMS.registerItem("wolfsbane_diffuser_core", Item::new);
-    public static final DeferredItem<Item> WOLFSBANE_DIFFUSER_CORE_IMPROVED = ITEMS.registerItem("wolfsbane_diffuser_core_improved", Item::new);
     public static final DeferredItem<Item> PELT = ITEMS.registerItem("pelt", Item::new);
     public static final DeferredItem<Item> DARK_PELT = ITEMS.registerItem("dark_pelt", Item::new);
     public static final DeferredItem<Item> WHITE_PELT = ITEMS.registerItem("white_pelt", Item::new);
@@ -154,32 +149,6 @@ public class ModItems {
     public static final DeferredItem<BlockItem> MAGIC_FENCE_GATE = ITEMS.registerSimpleBlockItem(ModBlocks.MAGIC_FENCE_GATE);
     public static final DeferredItem<BlockItem> JACARANDA_FENCE = ITEMS.registerSimpleBlockItem(ModBlocks.JACARANDA_FENCE);
     public static final DeferredItem<BlockItem> MAGIC_FENCE = ITEMS.registerSimpleBlockItem(ModBlocks.MAGIC_FENCE);
-    public static final DeferredItem<BlockItem> WOLFSBANE_DIFFUSER = ITEMS.registerSimpleBlockItem(ModBlocks.WOLFSBANE_DIFFUSER);
-    public static final DeferredItem<BlockItem> WOLFSBANE_DIFFUSER_LONG = ITEMS.registerSimpleBlockItem(ModBlocks.WOLFSBANE_DIFFUSER_LONG);
-    public static final DeferredItem<BlockItem> WOLFSBANE_DIFFUSER_IMPROVED = ITEMS.registerSimpleBlockItem(ModBlocks.WOLFSBANE_DIFFUSER_IMPROVED);
-
-
-    public static class V {
-        public static final DeferredHolder<Item, Item> HUMAN_HEART = item("human_heart");
-        public static final DeferredHolder<Item, Item> INJECTION_EMPTY = item("injection_empty");
-        public static final DeferredHolder<Item, Item> WEAK_HUMAN_HEART = item("weak_human_heart");
-        public static final DeferredHolder<Item, Item> OBLIVION_POTION = item("oblivion_potion");
-        public static final DeferredHolder<Item, Item> VAMPIRE_BOOK = item("vampire_book");
-        public static final DeferredHolder<Item, Item> CROSSBOW_ARROW_NORMAL = item("crossbow_arrow_normal");
-        public static final DeferredHolder<Item, Item> GARLIC_DIFFUSER_CORE = item("garlic_diffuser_core");
-
-        private static DeferredHolder<Item, Item> item(String name) {
-            return DeferredHolder.create(ResourceKey.create(Registries.ITEM, WIdentifier.loc("vampirism",name)));
-        }
-
-        private static void init() {
-
-        }
-    }
-
-    static {
-        V.init();
-    }
 
     static void register(IEventBus bus) {
         ITEMS.register(bus);

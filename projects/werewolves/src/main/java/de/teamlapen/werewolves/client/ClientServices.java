@@ -2,10 +2,8 @@ package de.teamlapen.werewolves.client;
 
 import de.teamlapen.faction.Services;
 import de.teamlapen.werewolves.client.core.*;
-import de.teamlapen.werewolves.client.model.WerewolfEarsModel;
-import de.teamlapen.werewolves.client.render.layer.HumanWerewolfLayer;
-import de.teamlapen.werewolves.client.render.state.WerewolvesRenderStates;
-import net.minecraft.client.Minecraft;
+import de.teamlapen.werewolves.client.renderer.entities.layer.WerewolfFormOverlayLayer;
+import de.teamlapen.werewolves.client.renderer.state.WerewolvesRenderStates;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.world.entity.player.PlayerModelType;
@@ -13,7 +11,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import org.jetbrains.annotations.Nullable;
-import org.jspecify.annotations.NullUnmarked;
 
 public class ClientServices extends Services {
 
@@ -22,7 +19,7 @@ public class ClientServices extends Services {
     private final RenderHandler renderHandler= new RenderHandler();
     private final ModKeys modKeys= new ModKeys(this.clientEventHandler);
     @Nullable
-    private ModPlayerRenderer modPlayerRenderer;
+    private ModFormRenderers formRenderers;
 
     @Override
     protected void registerModBus(IEventBus bus) {
@@ -32,6 +29,7 @@ public class ClientServices extends Services {
         bus.addListener(ModBlocksRenderer::registerBlockEntityRenderers);
         bus.addListener(ModScreens::registerScreens);
         bus.addListener(ModScreens::registerScreenOverlays);
+        bus.addListener(ModSkinAssets::registerReloadListener);
         bus.addListener(renderHandler::registerReloadListeners);
         bus.addListener(this::onAddLayers);
         bus.addListener(WerewolvesRenderStates::addRenderStateModifier);
@@ -39,6 +37,9 @@ public class ClientServices extends Services {
         bus.addListener(this.renderHandler::createBuffers);
         bus.addListener(de.teamlapen.werewolves.client.extensions.EffectExtensions::registerClientExtensions);
         bus.register(de.teamlapen.werewolves.client.extensions.ItemExtensions.class);
+        bus.addListener(ModRenderPipelines::registerRenderPipelines);
+        bus.addListener(ModScreens::registerAppearanceScreens);
+        bus.addListener(ModParticleProviders::registerParticleProviders);
     }
 
     public ModHUDOverlay hudOverlay() {
@@ -46,8 +47,8 @@ public class ClientServices extends Services {
     }
 
     @Nullable
-    public ModPlayerRenderer playerRenderer() {
-        return this.modPlayerRenderer;
+    public ModFormRenderers formRenderers() {
+        return this.formRenderers;
     }
 
     @Override
@@ -60,12 +61,11 @@ public class ClientServices extends Services {
 
     @SubscribeEvent
     public void onAddLayers(EntityRenderersEvent.AddLayers event) {
-        this.modPlayerRenderer = new ModPlayerRenderer(event.getContext());
-        WerewolvesRenderStates.clearCaches();
+        this.formRenderers = new ModFormRenderers(event.getContext());
         for (PlayerModelType skin : event.getSkins()) {
             AvatarRenderer<AbstractClientPlayer> renderer = event.getPlayerRenderer(skin);
             if (renderer != null) {
-                renderer.addLayer(new HumanWerewolfLayer<>(renderer, new WerewolfEarsModel<>(event.getEntityModels().bakeLayer(skin == PlayerModelType.SLIM ? ModModelRender.EARS_CLAWS_SLIM : ModModelRender.EARS_CLAWS))));
+                renderer.addLayer(new WerewolfFormOverlayLayer(renderer));
             }
         }
     }

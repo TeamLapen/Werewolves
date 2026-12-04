@@ -1,12 +1,12 @@
 {
-  "parent": "werewolves:little_red_riding_hood",
+  "parent": "werewolves:little_pigs",
   "criteria": {
     "faction": {
       "conditions": {
         "faction": "werewolves:werewolf",
         "level": 14
       },
-      "trigger": "factionapi:lord"
+      "trigger": "factionapi:faction"
     }
   },
   "display": {

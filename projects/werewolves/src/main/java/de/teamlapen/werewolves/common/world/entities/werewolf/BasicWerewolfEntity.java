@@ -17,23 +17,25 @@ import de.teamlapen.faction.common.util.RegUtil;
 import de.teamlapen.faction.common.util.SpawnUtil;
 import de.teamlapen.faction.common.util.StructureUtil;
 import de.teamlapen.faction.common.world.effects.FactionBadOmenMobEffect;
+import de.teamlapen.faction.common.world.entities.goals.AttackVillageGoal;
+import de.teamlapen.faction.common.world.entities.goals.DefendVillageGoal;
 import de.teamlapen.faction.common.world.entities.goals.LookAtClosestVisibleGoal;
-import de.teamlapen.vampirism.api.difficulty.Difficulty;
-import de.teamlapen.vampirism.api.difficulty.IAdjustableLevel;
-import de.teamlapen.vampirism.common.world.entity.ai.goals.DefendVillageGoal;
+import de.teamlapen.library.api.difficulty.Difficulty;
+import de.teamlapen.library.api.difficulty.IAdjustableLevel;
 import de.teamlapen.werewolves.api.entities.IEntityFollower;
 import de.teamlapen.werewolves.api.entities.werewolf.TransformType;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfTransformable;
 import de.teamlapen.werewolves.common.config.ModConfig;
 import de.teamlapen.werewolves.common.core.*;
 import de.teamlapen.werewolves.common.world.effects.LupusSanguinemEffect;
-import de.teamlapen.werewolves.common.world.entities.goals.AttackVillageGoal;
 import de.teamlapen.werewolves.common.world.entities.goals.DefendLeaderGoal;
 import de.teamlapen.werewolves.common.world.entities.goals.FollowAlphaWerewolfGoal;
 import de.teamlapen.werewolves.common.world.entities.minion.WerewolfMinionEntity;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
 import de.teamlapen.werewolves.util.Helper;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -73,7 +75,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Optional;
 
-public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements WerewolfTransformable/*, IEntityActionUser*/, IVillageCaptureEntity, IEntityFollower, IFactionEntity, IAdjustableLevel {
+public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements WerewolfTransformable, IVillageCaptureEntity, IEntityFollower, IFactionEntity, IAdjustableLevel {
     protected static final EntityDataAccessor<Integer> SKINTYPE = SynchedEntityData.defineId(BasicWerewolfEntity.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Integer> EYETYPE = SynchedEntityData.defineId(BasicWerewolfEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> LEVEL = SynchedEntityData.defineId(BasicWerewolfEntity.class, EntityDataSerializers.INT);
@@ -96,13 +98,13 @@ public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements 
     protected boolean attack;
 
     public BasicWerewolfEntity(EntityType<? extends BasicWerewolfEntity> type, Level world) {
-        super(type, world, true);
+        super(type, world);
         this.xpReward = 3;
     }
 
     @Override
     protected @NotNull EntityDimensions getDefaultDimensions(@NotNull Pose pPose) {
-        return this.getForm().getSize(pPose).map(p -> p.scale(this.getScale())).orElse(super.getDefaultDimensions(pPose));
+        return this.getForm().value().getSize(pPose).map(p -> p.scale(this.getScale())).orElse(super.getDefaultDimensions(pPose));
     }
 
     @Override
@@ -112,7 +114,7 @@ public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements 
 
     @Nonnull
     @Override
-    public abstract WerewolfForm getForm();
+    public abstract Holder<WerewolfForm> getForm();
 
     @Override
     public BasicWerewolfEntity _transformToWerewolf() {
@@ -131,22 +133,22 @@ public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements 
     }
 
     @Override
-    public int getSkinType(@Nullable WerewolfForm form) {
+    public int getSkinType(@Nullable Holder<WerewolfForm> form) {
         return Math.max(0, this.getEntityData().get(SKINTYPE));
     }
 
     @Override
-    public int getEyeType(@Nullable WerewolfForm form) {
+    public int getEyeType(@Nullable Holder<WerewolfForm> form) {
         return Math.max(0, this.getEntityData().get(EYETYPE));
     }
 
     @Override
-    public void setSkinType(@Nullable WerewolfForm form, int skinType) {
+    public void setSkinType(@Nullable Holder<WerewolfForm> form, int skinType) {
         this.getEntityData().set(SKINTYPE, skinType);
     }
 
     @Override
-    public void setEyeType(@Nullable WerewolfForm form, int eyeType) {
+    public void setEyeType(@Nullable Holder<WerewolfForm> form, int eyeType) {
         this.getEntityData().set(EYETYPE, eyeType);
     }
 
@@ -169,15 +171,12 @@ public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements 
                     }
                     break;
                 case FULL_MOON:
-                    if (!Helper.isFullMoon(this.level())) {
+                    if (!Helper.isFullMoon(this.level(), blockPosition())) {
                         this.transformBack();
                     }
                     break;
             }
         }
-        //if (this.entityActionHandler != null) {
-        //    this.entityActionHandler.handle();
-        //}
     }
 
     @Override
@@ -217,9 +216,6 @@ public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements 
     public void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("transformedDuration", this.transformedDuration);
-        //if (this.entityActionHandler != null) {
-        //    this.entityActionHandler.write(nbt);
-        //}
         if (this.transformType != null) {
             output.putString("transformType", this.transformType.name());
         }
@@ -248,7 +244,7 @@ public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements 
     }
 
     @Override
-    public boolean hasGlowingEyes(WerewolfForm form) {
+    public boolean hasGlowingEyes(Holder<WerewolfForm> form) {
         return true; //TODO
     }
 
@@ -307,7 +303,7 @@ public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements 
             MinionWorldData.getData(player.level()).map(w -> w.getOrCreateController(lord)).ifPresent(controller -> {
                 if (controller.hasFreeMinionSlot()) {
                     MinionData data = (MinionData) ModFactions.WEREWOLF_MINION.get().createData(WerewolfPlayer.get(player), ModFactions.WEREWOLF_MINION.get());
-                    data.set(FactionDataComponents.MINION_SKIN, getSkinType());
+                    data.set(ModDataComponents.WEREWOLF_SKIN, getSkinType());
                     data.set(ModDataComponents.GLOWING_EYES, hasGlowingEyes());
                     data.set(ModDataComponents.WEREWOLF_FORM, getForm());
                     data.set(ModDataComponents.MINION_EYES, getEyeType());
@@ -431,7 +427,6 @@ public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements 
         this.goalSelector.addGoal(6, new FollowAlphaWerewolfGoal<>(this, 0.8));
         this.goalSelector.addGoal(9, new RandomStrollGoal(this, 0.7));
         this.goalSelector.addGoal(10, new LookAtClosestVisibleGoal(this, Player.class, 20F, 0.6F));
-//        this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, HunterBaseEntity.class, 17F));
         this.goalSelector.addGoal(10, new RandomLookAroundGoal(this));
 
 
@@ -482,8 +477,8 @@ public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements 
 
         @NotNull
         @Override
-        public WerewolfForm getForm() {
-            return WerewolfForm.BEAST;
+        public Holder<WerewolfForm> getForm() {
+            return WerewolfForms.BEAST;
         }
 
         @Override
@@ -514,8 +509,8 @@ public abstract class BasicWerewolfEntity extends WerewolfBaseEntity implements 
 
         @NotNull
         @Override
-        public WerewolfForm getForm() {
-            return WerewolfForm.SURVIVALIST;
+        public Holder<WerewolfForm> getForm() {
+            return WerewolfForms.SURVIVALIST;
         }
     }
 }

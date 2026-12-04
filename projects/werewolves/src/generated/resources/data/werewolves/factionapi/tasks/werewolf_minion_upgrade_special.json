@@ -1,28 +1,7 @@
 {
   "requirements": [
     {
-      "type": "factionapi:entity_type",
-      "amount": 10,
-      "description": {
-        "translate": "task_tag.vampirism.advanced_hunter"
-      },
-      "entityType": "vampirism:advanced_hunter",
-      "id": "vampirism:advanced_hunter"
-    },
-    {
-      "type": "factionapi:entity_type",
-      "amount": 12,
-      "description": {
-        "translate": "task_tag.vampirism.advanced_vampire"
-      },
-      "entityType": "vampirism:advanced_vampire",
-      "id": "vampirism:advanced_vampire"
-    },
-    {
       "type": "factionapi:item",
-      "description": {
-        "translate": "item.minecraft.diamond_block"
-      },
       "id": "minecraft:diamond_block",
       "item": {
         "count": 8,
@@ -30,10 +9,16 @@
       }
     },
     {
-      "type": "factionapi:item",
+      "type": "factionapi:entity",
+      "amount": 2,
       "description": {
-        "translate": "item.werewolves.liver"
+        "translate": "entity.minecraft.evoker"
       },
+      "entityType": "minecraft:evoker",
+      "id": "minecraft:evoker"
+    },
+    {
+      "type": "factionapi:item",
       "id": "werewolves:liver",
       "item": {
         "count": 32,
@@ -42,14 +27,20 @@
     },
     {
       "type": "factionapi:item",
-      "description": {
-        "translate": "item.werewolves.werewolf_tooth"
-      },
       "id": "werewolves:werewolf_tooth",
       "item": {
         "count": 5,
         "id": "werewolves:werewolf_tooth"
       }
+    },
+    {
+      "type": "factionapi:entity",
+      "amount": 5,
+      "description": {
+        "translate": "entity.minecraft.witch"
+      },
+      "entityType": "minecraft:witch",
+      "id": "minecraft:witch"
     }
   ],
   "reward": {

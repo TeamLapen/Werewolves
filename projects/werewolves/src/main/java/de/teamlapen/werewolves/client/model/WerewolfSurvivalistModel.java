@@ -1,27 +1,25 @@
 package de.teamlapen.werewolves.client.model;
 
-import de.teamlapen.werewolves.client.render.state.WerewolfRenderState;
-
 import com.mojang.blaze3d.vertex.PoseStack;
-import de.teamlapen.werewolves.api.WIdentifier;
-import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.client.renderer.entities.WerewolfRenderState;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.List;
 
 /**
  * WerewolfSurvivalistModel - Rebel
  * Created using Tabula 7.1.0
  */
-public class WerewolfSurvivalistModel extends WerewolfBaseModel {
+public class WerewolfSurvivalistModel extends WerewolfBaseModel implements IMouthItemModel {
     public static final String BODY = "body";
     public static final String HIP = "hip";
     public static final String NECK = "neck";
@@ -71,7 +69,6 @@ public class WerewolfSurvivalistModel extends WerewolfBaseModel {
     public final ModelPart jawTeeth;
     public final ModelPart neck;
     public final ModelPart joint;
-
 
     public WerewolfSurvivalistModel(ModelPart part) {
         super(part);
@@ -159,10 +156,6 @@ public class WerewolfSurvivalistModel extends WerewolfBaseModel {
         return this.armRight;
     }
 
-
-
-
-
     @SuppressWarnings("DuplicatedCode")
     @Override
     public void setupAnim(@Nonnull WerewolfRenderState state) {
@@ -237,6 +230,7 @@ public class WerewolfSurvivalistModel extends WerewolfBaseModel {
         this.head.translateAndRotate(stack);
     }
 
+    @Override
     public void translateToMouth(@NotNull HumanoidArm arm, @NotNull PoseStack stack) {
         this.body.translateAndRotate(stack);
         this.neck.translateAndRotate(stack);
@@ -252,19 +246,5 @@ public class WerewolfSurvivalistModel extends WerewolfBaseModel {
             head.xRot += f;
         }
     }
-
-    @Nonnull
-    public static List<Identifier> getSurvivalTextures() {
-        List<Identifier> locs = getTextures("textures/entity/werewolf/survivalist");
-        if (locs.size() < WerewolfForm.SURVIVALIST.getSkinTypes()) {
-            for (int i = locs.size(); i < WerewolfForm.SURVIVALIST.getSkinTypes(); i++) {
-                Identifier s = WIdentifier.mod("textures/entity/werewolf/survivalist/survivalist_" + i + ".png");
-                locs.add(s);
-            }
-        }
-        return locs;
-    }
-
-
 
 }

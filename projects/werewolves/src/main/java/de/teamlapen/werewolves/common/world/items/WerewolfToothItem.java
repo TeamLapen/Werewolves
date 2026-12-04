@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,16 +28,16 @@ public class WerewolfToothItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if (!world.isClientSide()) {
             if (ModConfig.server().disableWerewolfToothInfection.get()) {
-                player.sendOverlayMessage(Component.translatable("text.vampirism.deactivated_by_serveradmin"));
+                player.sendOverlayMessage(Component.translatable("text.werewolves.deactivated_by_serveradmin"));
             } else {
                 if (Helper.canBecomeWerewolf(player)) {
                     LupusSanguinemEffect.addSanguinemEffect(player);
-                    player.addEffect(new MobEffectInstance(ModEffects.V.POISON, 60));
+                    player.addEffect(new MobEffectInstance(MobEffects.POISON, 60));
                 } else {
                     if (Helper.isWerewolf(player)) {
                         player.sendOverlayMessage(Component.translatable("text.werewolves.already_werewolf"));
                     } else {
-                        player.sendOverlayMessage(Component.translatable("text.vampirism.immune_to").append(Component.translatable(ModEffects.LUPUS_SANGUINEM.get().getDescriptionId())));
+                        player.sendOverlayMessage(Component.translatable("text.werewolves.immune_to").append(Component.translatable(ModEffects.LUPUS_SANGUINEM.get().getDescriptionId())));
                     }
                 }
                 stack.shrink(1);

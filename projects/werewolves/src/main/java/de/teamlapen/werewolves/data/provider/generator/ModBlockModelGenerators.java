@@ -1,11 +1,10 @@
 package de.teamlapen.werewolves.data.provider.generator;
 
+import de.teamlapen.werewolves.common.world.blocks.FireType;
 import net.minecraft.client.data.models.model.TexturedModel;
 
 import de.teamlapen.faction.data.provider.model.FactionsModelTemplates;
 import de.teamlapen.faction.data.provider.model.FactionsTextureSlots;
-import de.teamlapen.vampirism.data.provider.models.ModModelTemplates;
-import de.teamlapen.vampirism.data.provider.models.ModTextureSlots;
 import de.teamlapen.werewolves.api.WIdentifier;
 import de.teamlapen.werewolves.common.core.ModBlocks;
 import de.teamlapen.werewolves.common.world.blocks.StoneAltarFireBowlBlock;
@@ -45,7 +44,6 @@ public class ModBlockModelGenerators extends BlockModelGenerators {
     public void run() {
         createFamilies(ModBlockFamilies.ALL.values());
 
-        createDiffuser();
         createWood();
         createPlants();
         createTotem();
@@ -53,20 +51,6 @@ public class ModBlockModelGenerators extends BlockModelGenerators {
         createStoneAltar();
     }
 
-
-    protected void createDiffuser() {
-        Identifier defaultModel = ModModelTemplates.GARLIC_DIFFUSER.create(ModBlocks.WOLFSBANE_DIFFUSER.get(), new TextureMapping().put(ModTextureSlots.CORE, new Material(WIdentifier.mod("block/wolfsbane_diffuser_inside"))), this.modelOutput);
-        this.blockStateOutput.accept(createSimpleBlock(ModBlocks.WOLFSBANE_DIFFUSER.get(), plainVariant(defaultModel)));
-        createDefaultBlockItem(ModBlocks.WOLFSBANE_DIFFUSER.get(), defaultModel);
-
-        Identifier strongModel = ModModelTemplates.GARLIC_DIFFUSER.create(ModBlocks.WOLFSBANE_DIFFUSER_IMPROVED.get(), new TextureMapping().put(ModTextureSlots.CORE, new Material(WIdentifier.mod("block/wolfsbane_diffuser_improved_inside"))), this.modelOutput);
-        this.blockStateOutput.accept(createSimpleBlock(ModBlocks.WOLFSBANE_DIFFUSER_IMPROVED.get(), plainVariant(strongModel)));
-        createDefaultBlockItem(ModBlocks.WOLFSBANE_DIFFUSER_IMPROVED.get(), strongModel);
-
-        Identifier longModel = ModModelTemplates.GARLIC_DIFFUSER.create(ModBlocks.WOLFSBANE_DIFFUSER_LONG.get(), new TextureMapping().put(ModTextureSlots.CORE, new Material(WIdentifier.loc("vampirism", "block/garlic_diffuser_core_long"))), this.modelOutput);
-        this.blockStateOutput.accept(createSimpleBlock(ModBlocks.WOLFSBANE_DIFFUSER_LONG.get(), plainVariant(longModel)));
-        createDefaultBlockItem(ModBlocks.WOLFSBANE_DIFFUSER_LONG.get(), longModel);
-    }
 
     protected void createWood() {
         this.woodProvider(ModBlocks.JACARANDA_LOG.get()).logWithHorizontal(ModBlocks.JACARANDA_LOG.get()).wood(ModBlocks.JACARANDA_WOOD.get());
@@ -107,26 +91,35 @@ public class ModBlockModelGenerators extends BlockModelGenerators {
     }
 
     protected void createStoneAltar() {
-        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(ModBlocks.STONE_ALTAR.get(), plainVariant(WIdentifier.mod("block/stone_altar"))).with(ROTATION_HORIZONTAL_FACING));
+        Identifier stoneAltarModel = mod("block/stone_altar");
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(ModBlocks.STONE_ALTAR.get(), plainVariant(stoneAltarModel)).with(ROTATION_HORIZONTAL_FACING));
+        createDefaultBlockItem(ModBlocks.STONE_ALTAR.get(), stoneAltarModel);
 
         MultiPartGenerator stoneAltarFireBowl = MultiPartGenerator.multiPart(ModBlocks.STONE_ALTAR_FIRE_BOWL.get());
 
-        MultiVariant body = plainVariant(ModelLocationUtils.getModelLocation(ModBlocks.STONE_ALTAR_FIRE_BOWL.get()));
+        Identifier fireBowlModel = ModelLocationUtils.getModelLocation(ModBlocks.STONE_ALTAR_FIRE_BOWL.get());
+        MultiVariant body = plainVariant(fireBowlModel);
         MultiVariant fire = plainVariant(ModelLocationUtils.getModelLocation(ModBlocks.STONE_ALTAR_FIRE_BOWL.get(), "_fire"));
         MultiVariant soulFire = plainVariant(ModelLocationUtils.getModelLocation(ModBlocks.STONE_ALTAR_FIRE_BOWL.get(), "_fire_soul"));
+        MultiVariant copperFire = plainVariant(ModelLocationUtils.getModelLocation(ModBlocks.STONE_ALTAR_FIRE_BOWL.get(), "_fire_copper"));
         forEachHorizontalDirection((direction, rotation) -> {
             Condition facingCondition = condition().term(BlockStateProperties.HORIZONTAL_FACING, direction).build();
             stoneAltarFireBowl.with(facingCondition, body.with(rotation));
         });
         forEachHorizontalDirection((direction, rotation) -> {
-            Condition facingCondition = condition().term(BlockStateProperties.HORIZONTAL_FACING, direction).term(StoneAltarFireBowlBlock.LIT, true).term(StoneAltarFireBowlBlock.SOUL_FIRE, false).build();
+            Condition facingCondition = condition().term(BlockStateProperties.HORIZONTAL_FACING, direction).term(StoneAltarFireBowlBlock.LIT, true).term(StoneAltarFireBowlBlock.FIRE_TYPE, FireType.DEFAULT).build();
             stoneAltarFireBowl.with(facingCondition, fire.with(rotation));
         });
         forEachHorizontalDirection((direction, rotation) -> {
-            Condition facingCondition = condition().term(BlockStateProperties.HORIZONTAL_FACING, direction).term(StoneAltarFireBowlBlock.LIT, true).term(StoneAltarFireBowlBlock.SOUL_FIRE, true).build();
+            Condition facingCondition = condition().term(BlockStateProperties.HORIZONTAL_FACING, direction).term(StoneAltarFireBowlBlock.LIT, true).term(StoneAltarFireBowlBlock.FIRE_TYPE, FireType.SOUL).build();
             stoneAltarFireBowl.with(facingCondition, soulFire.with(rotation));
         });
+        forEachHorizontalDirection((direction, rotation) -> {
+            Condition facingCondition = condition().term(BlockStateProperties.HORIZONTAL_FACING, direction).term(StoneAltarFireBowlBlock.LIT, true).term(StoneAltarFireBowlBlock.FIRE_TYPE, FireType.COPPER).build();
+            stoneAltarFireBowl.with(facingCondition, copperFire.with(rotation));
+        });
         this.blockStateOutput.accept(stoneAltarFireBowl);
+        createDefaultBlockItem(ModBlocks.STONE_ALTAR_FIRE_BOWL.get(), fireBowlModel);
     }
 
 

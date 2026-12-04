@@ -4,15 +4,11 @@ import com.mojang.serialization.Codec;
 import de.teamlapen.faction.api.factions.level.FactionUpdate;
 import de.teamlapen.faction.common.factions.FactionPlayerHandler;
 import de.teamlapen.faction.common.world.blockentity.InventoryBlockEntity;
+import de.teamlapen.faction.common.world.inventory.InventoryContainerMenu;
 import de.teamlapen.faction.common.world.inventory.InventoryHelper;
-import de.teamlapen.vampirism.VampirismMod;
-import de.teamlapen.vampirism.common.core.ModParticles;
-import de.teamlapen.werewolves.common.core.ModFactions;
+import de.teamlapen.werewolves.common.core.*;
 import de.teamlapen.werewolves.common.world.blocks.StoneAltarBlock;
 import de.teamlapen.werewolves.common.world.blocks.StoneAltarFireBowlBlock;
-import de.teamlapen.werewolves.common.core.ModBlocks;
-import de.teamlapen.werewolves.common.core.ModItems;
-import de.teamlapen.werewolves.common.core.ModBlockEntities;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfLevelConf;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
 import de.teamlapen.werewolves.common.world.inventory.container.StoneAltarContainer;
@@ -23,13 +19,13 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -56,7 +52,7 @@ public class StoneAltarBlockEntity extends InventoryBlockEntity {
     private List<BlockPos> fire_bowls;
 
     public StoneAltarBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.STONE_ALTAR.get(), pos, state, 2, StoneAltarContainer.SELECTOR_INFOS);
+        super(ModBlockEntities.STONE_ALTAR.get(), pos, state, 2, StoneAltarContainer.SLOT_PREDICATES.stream().map(predicate -> new InventoryContainerMenu.SelectorInfo(predicate, 0, 0, false, 64, null)).toArray(InventoryContainerMenu.SelectorInfo[]::new));
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, StoneAltarBlockEntity blockEntity) {
@@ -84,10 +80,12 @@ public class StoneAltarBlockEntity extends InventoryBlockEntity {
                         blockEntity.setChanged();
                         level.setBlockAndUpdate(pos, state.setValue(StoneAltarBlock.LIT, false));
                     } else if (blockEntity.ticks % 10 == 0) {
-                        ModParticles.spawnParticlesServer(level, ParticleTypes.MYCELIUM, pos.getX() + Math.random(), pos.getY() + 1, pos.getZ() + Math.random(), 30, 0.6, 0.6, 0.6, 0);
-                        if (blockEntity.fire_bowls != null) {
-                            for (BlockPos fire_bowl : blockEntity.fire_bowls) {
-                                ModParticles.spawnParticlesServer(level, ParticleTypes.MYCELIUM, fire_bowl.getX() + Math.random(), fire_bowl.getY() + 1, fire_bowl.getZ() + Math.random(), 30, 0.6, 0.6, 0.6, 0);
+                        if (level instanceof ServerLevel serverLevel) {
+                            serverLevel.sendParticles(ParticleTypes.MYCELIUM, pos.getX() + Math.random(), pos.getY() + 1, pos.getZ() + Math.random(), 30, 0.6, 0.6, 0.6, 0);
+                            if (blockEntity.fire_bowls != null) {
+                                for (BlockPos fire_bowl : blockEntity.fire_bowls) {
+                                    serverLevel.sendParticles(ParticleTypes.MYCELIUM, fire_bowl.getX() + Math.random(), fire_bowl.getY() + 1, fire_bowl.getZ() + Math.random(), 30, 0.6, 0.6, 0.6, 0);
+                                }
                             }
                         }
                     }
@@ -199,7 +197,7 @@ public class StoneAltarBlockEntity extends InventoryBlockEntity {
             return Result.NIGHT_ONLY;
         } else if (!checkItemRequirements(player)) {
             return Result.INV_MISSING;
-        } else if (!WerewolfPlayer.get(player).getLevelHandler().canLevelUp() && !VampirismMod.inDev) {
+        } else if (!WerewolfPlayer.get(player).getLevelHandler().canLevelUp()) {
             return Result.TO_LESS_BLOOD;
         }
         return Result.OK;
@@ -256,7 +254,7 @@ public class StoneAltarBlockEntity extends InventoryBlockEntity {
 
     @Override
     protected AbstractContainerMenu createMenu(int id, Inventory playerInventory) {
-        return new StoneAltarContainer(id, playerInventory, this, this.level == null ? ContainerLevelAccess.NULL : ContainerLevelAccess.create(this.level, this.worldPosition));
+        return new StoneAltarContainer(id, playerInventory, this);
     }
 
     @Override

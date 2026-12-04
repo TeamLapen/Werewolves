@@ -2,11 +2,11 @@ package de.teamlapen.werewolves.common.world.entities.werewolf;
 
 import de.teamlapen.faction.api.factions.IFactionPredicate;
 import de.teamlapen.faction.common.world.entities.ForceLookEntityGoal;
+import de.teamlapen.faction.common.world.entities.IDefaultTaskMasterEntity;
 import de.teamlapen.faction.common.world.entities.goals.LookAtClosestVisibleGoal;
 import de.teamlapen.faction.common.world.inventory.TaskBoardMenu;
-import de.teamlapen.vampirism.common.world.entity.IDefaultTaskMasterEntity;
-import de.teamlapen.vampirism.common.world.entity.hunter.HunterBaseEntity;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.util.Helper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -49,7 +49,7 @@ public class WerewolfTaskMasterEntity extends WerewolfBaseEntity implements IDef
     private AABB home;
 
     public WerewolfTaskMasterEntity(EntityType<? extends WerewolfTaskMasterEntity> type, Level world) {
-        super(type, world, false);
+        super(type, world);
     }
 
     public static AttributeSupplier.Builder getAttributeBuilder() {
@@ -77,7 +77,6 @@ public class WerewolfTaskMasterEntity extends WerewolfBaseEntity implements IDef
         this.goalSelector.addGoal(8, new MoveThroughVillageGoal(this, 0.6D, true, 600, () -> false));
         this.goalSelector.addGoal(9, new RandomStrollGoal(this, 0.7D));
         this.goalSelector.addGoal(10, new LookAtClosestVisibleGoal(this, Player.class, 20.0F, 0.6F));
-        this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, HunterBaseEntity.class, 17.0F));
         this.goalSelector.addGoal(10, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(3, new HurtByTargetGoal(this));
     }
@@ -170,30 +169,30 @@ public class WerewolfTaskMasterEntity extends WerewolfBaseEntity implements IDef
 
     @Nonnull
     @Override
-    public WerewolfForm getForm() {
-        return WerewolfForm.NONE;
+    public Holder<WerewolfForm> getForm() {
+        return WerewolfForms.NONE;
     }
 
     @Override
-    public int getSkinType(@Nullable WerewolfForm form) {
+    public int getSkinType(@Nullable Holder<WerewolfForm> form) {
         return 0;
     }
 
     @Override
-    public int getEyeType(@Nullable WerewolfForm form) {
+    public int getEyeType(@Nullable Holder<WerewolfForm> form) {
         return 0;
     }
 
     @Override
-    public void setSkinType(@Nullable WerewolfForm form, int skinType) {
+    public void setSkinType(@Nullable Holder<WerewolfForm> form, int skinType) {
     }
 
     @Override
-    public void setEyeType(@Nullable WerewolfForm form, int eyeType) {
+    public void setEyeType(@Nullable Holder<WerewolfForm> form, int eyeType) {
     }
 
     @Override
-    public boolean hasGlowingEyes(WerewolfForm form) {
+    public boolean hasGlowingEyes(Holder<WerewolfForm> form) {
         return false;
     }
 }

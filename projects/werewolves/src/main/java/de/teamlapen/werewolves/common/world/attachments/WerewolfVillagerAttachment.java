@@ -4,13 +4,18 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
+import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForms;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfTransformable;
 import de.teamlapen.werewolves.common.core.ModAttachments;
+import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.npc.villager.Villager;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
 
 /**
  * Werewolf related data of villagers.
@@ -22,12 +27,12 @@ public class WerewolfVillagerAttachment {
 
     public static final MapCodec<WerewolfVillagerAttachment> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
             Codec.BOOL.optionalFieldOf("werewolf", false).forGetter(d -> d.werewolf),
-            WerewolfForm.CODEC.optionalFieldOf("form", WerewolfForm.BEAST).forGetter(d -> d.form),
+            WerewolfForm.CODEC.optionalFieldOf("form", WerewolfForms.BEAST).forGetter(d -> d.form),
             Codec.INT.optionalFieldOf("type", -1).forGetter(d -> d.skinType)
     ).apply(inst, WerewolfVillagerAttachment::new));
 
     private boolean werewolf;
-    private WerewolfForm form;
+    private Holder<WerewolfForm> form;
     private int skinType;
     /**
      * Not persisted, the rage decays over time anyway
@@ -35,10 +40,10 @@ public class WerewolfVillagerAttachment {
     private int rage;
 
     public WerewolfVillagerAttachment() {
-        this(false, WerewolfForm.BEAST, -1);
+        this(false, WerewolfForms.BEAST, -1);
     }
 
-    private WerewolfVillagerAttachment(boolean werewolf, WerewolfForm form, int skinType) {
+    private WerewolfVillagerAttachment(boolean werewolf, Holder<WerewolfForm> form, int skinType) {
         this.werewolf = werewolf;
         this.form = form;
         this.skinType = skinType >= 0 && skinType < WerewolfTransformable.TYPES ? skinType : -1;
@@ -50,6 +55,22 @@ public class WerewolfVillagerAttachment {
 
     public static Optional<WerewolfVillagerAttachment> getOpt(@NotNull Villager villager) {
         return villager.getExistingData(ModAttachments.WEREWOLF_VILLAGER);
+    }
+
+    private static final List<Predicate<Villager>> PREVENT_WEREWOLF = new CopyOnWriteArrayList<>();
+
+    /**
+     * Adds a check that stops villagers from acting as werewolves, even if they are marked as one. Used by integrations, e.g. for vampire villagers.
+     */
+    public static void addPreventWerewolfCheck(@NotNull Predicate<Villager> check) {
+        PREVENT_WEREWOLF.add(check);
+    }
+
+    /**
+     * @return whether the villager is marked as werewolf and not prevented from being one
+     */
+    public static boolean isActiveWerewolf(@NotNull Villager villager) {
+        return getOpt(villager).map(WerewolfVillagerAttachment::isWerewolf).orElse(false) && PREVENT_WEREWOLF.stream().noneMatch(check -> check.test(villager));
     }
 
     /**
@@ -66,11 +87,11 @@ public class WerewolfVillagerAttachment {
     public void setWerewolf(boolean werewolf, RandomSource random) {
         this.werewolf = werewolf;
         if (werewolf) {
-            this.form = random.nextBoolean() ? WerewolfForm.SURVIVALIST : WerewolfForm.BEAST;
+            this.form = random.nextBoolean() ? WerewolfForms.SURVIVALIST : WerewolfForms.BEAST;
         }
     }
 
-    public WerewolfForm getForm() {
+    public Holder<WerewolfForm> getForm() {
         return this.form;
     }
 

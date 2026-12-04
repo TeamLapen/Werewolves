@@ -8,10 +8,13 @@ import de.teamlapen.werewolves.api.items.ISilverItem;
 import de.teamlapen.werewolves.common.config.ModConfig;
 import de.teamlapen.werewolves.common.core.ModFactions;
 import de.teamlapen.werewolves.common.core.ModSkills;
-import de.teamlapen.werewolves.common.core.ModTags;
+import de.teamlapen.werewolves.common.tags.ModItemTags;
 import de.teamlapen.werewolves.common.world.entities.player.werewolf.WerewolfPlayer;
 import de.teamlapen.faction.common.core.FactionDataComponents;
+import de.teamlapen.werewolves.api.WIdentifier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.MoonPhase;
@@ -26,12 +29,13 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-public class Helper extends de.teamlapen.vampirism.common.util.Helper {
+public class Helper {
+
+    private static final Identifier VAMPIRE_FACTION = WIdentifier.loc(REFERENCE.VMODID, "vampire");
 
     public static boolean isWerewolf(Entity entity) {
         return (entity instanceof Player player && isWerewolf(player)) || IFaction.is(FactionsApi.services().factionHelper().getFaction(entity), ModFactions.WEREWOLF);
@@ -39,6 +43,14 @@ public class Helper extends de.teamlapen.vampirism.common.util.Helper {
 
     public static boolean isWerewolf(Player entity) {
         return FactionsApi.factionPlayerHandler(entity).isInFaction(ModFactions.WEREWOLF);
+    }
+
+    /**
+     * Checks for Vampirism's vampire faction by id, so it works without Vampirism being present
+     */
+    public static boolean isVampire(Entity entity) {
+        Holder<? extends IFaction<?>> faction = FactionsApi.services().factionHelper().getFaction(entity);
+        return faction.is(VAMPIRE_FACTION);
     }
 
     public static boolean hasFaction(Entity entity) {
@@ -59,8 +71,8 @@ public class Helper extends de.teamlapen.vampirism.common.util.Helper {
         return world.isDarkOutside();
     }
 
-    public static boolean isFullMoon(Level world) {
-        return world.isDarkOutside() && world.environmentAttributes().getDimensionValue(EnvironmentAttributes.MOON_PHASE) == MoonPhase.FULL_MOON;
+    public static boolean isFullMoon(Level world, BlockPos pos) {
+        return world.isDarkOutside() && world.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, pos) == MoonPhase.FULL_MOON;
     }
 
     public static Map<Item, Integer> getMissingItems(Container inventory, Item[] items, int[] amount) {
@@ -89,7 +101,7 @@ public class Helper extends de.teamlapen.vampirism.common.util.Helper {
     }
 
     public static boolean isMeat(@Nullable LivingEntity entity, ItemStack stack) {
-        return (stack.has(DataComponents.FOOD) || stack.has(FactionDataComponents.FACTION_FOOD)) && (stack.is(ModTags.Items.WEREWOLF_FOOD) || ModConfig.server().isCustomMeatItems(stack.getItem()));
+        return (stack.has(DataComponents.FOOD) || stack.has(FactionDataComponents.FACTION_FOOD)) && (stack.is(ModItemTags.WEREWOLF_FOOD) || ModConfig.server().isCustomMeatItems(stack.getItem()));
     }
 
     @Deprecated
@@ -98,7 +110,7 @@ public class Helper extends de.teamlapen.vampirism.common.util.Helper {
     }
 
     public static boolean isRawMeat( @Nullable LivingEntity entity, ItemStack stack) {
-        return isMeat(entity, stack) && (stack.is(ModTags.Items.RAW_FOOD) || ModConfig.server().isCustomRawMeatItems(stack.getItem()));
+        return isMeat(entity, stack) && (stack.is(ModItemTags.RAW_FOOD) || ModConfig.server().isCustomRawMeatItems(stack.getItem()));
     }
 
     @Deprecated
@@ -111,7 +123,7 @@ public class Helper extends de.teamlapen.vampirism.common.util.Helper {
      * Otherwise use {@link #isRawMeat(net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack)}
      */
     public static boolean isRawMeatSkipMeat(ItemStack stack) {
-        return stack.is(ModTags.Items.RAW_FOOD);
+        return stack.is(ModItemTags.RAW_FOOD);
     }
 
     public static boolean canEat(LivingEntity entity, ItemStack stack) {
@@ -141,11 +153,16 @@ public class Helper extends de.teamlapen.vampirism.common.util.Helper {
     }
 
     public static boolean isSilverItem(ItemStack stack) {
-        return stack.getItem() instanceof ISilverItem || stack.is(ModTags.Items.SILVER_ITEM);
+        return stack.getItem() instanceof ISilverItem || stack.is(ModItemTags.SILVER_ITEM);
     }
 
     public static boolean isNoLiving(LivingEntity entity) {
-        return entity.isInvertedHealAndHarm() || isVampire(entity);
+        return entity.isInvertedHealAndHarm();
     }
 
+
+    public static boolean isDay(Level level, BlockPos pos) {
+        float angle = level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, pos) / 360;
+        return angle > 0.78 || angle < 0.24;
+    }
 }

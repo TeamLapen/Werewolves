@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_table",
+  "conditions": [
+    {
+      "condition": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+        "type": "#vampirism:hunter"
+      }
+    }
+  ],
+  "priority": 0,
+  "table": "werewolves:hunter_liver"
+}
