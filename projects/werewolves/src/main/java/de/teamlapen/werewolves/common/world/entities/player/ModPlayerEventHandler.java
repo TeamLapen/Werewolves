@@ -196,7 +196,7 @@ public class ModPlayerEventHandler {
 
     @SubscribeEvent
     public void onMountEvent(EntityMountEvent event) {
-        if (event.isMounting() && event.getEntityMounting() instanceof Player player && WerewolfPlayer.get(player).getForm().is(WerewolfFormTags.HUMAN_LIKE)) {
+        if (event.isMounting() && event.getEntityMounting() instanceof Player player && !WerewolfPlayer.get(player).getForm().is(WerewolfFormTags.HUMAN_LIKE)) {
             event.setCanceled(true);
             ((Player) event.getEntityMounting()).sendOverlayMessage(Component.translatable("text.werewolves.nomount.transformed"));
         }
