@@ -13,32 +13,33 @@ body:
     attributes:
       label: Minecraft Version
       options:
-        - 1.16.x
-        - 1.18.x
-        - 1.19.x
-        - 1.20.x
+        - 26.1.x
         - 1.21.x
+        - 1.20.x
+        - 1.19.x
+        - 1.18.x
+        - 1.16.x
     validations:
       required: true
   - type: input
     id: forge-version
     attributes:
-      label: Forge Version
-      placeholder: 36.2.2
+      label: NeoForge Version
+      placeholder: 26.1.2.93
     validations:
       required: true
   - type: input
     id: vampirism-version
     attributes:
       label: Vampirism Version
-      placeholder: 1.8.3
+      placeholder: 2.0.0-beta.4
     validations:
       required: false
   - type: input
     id: werewolves-version
     attributes:
       label: Werewolves Version
-      placeholder: 0.6.1
+      placeholder: 2.0.0-alpha.1
     validations:
       required: true
   - type: input
@@ -68,11 +69,10 @@ body:
     id: logs
     attributes:
       label: Relevant log output
-      description: Please copy and paste any relevant log output. If your game crashes, this must be a crash-report
+      description: Please upload you log or crash-log or copy and paste any relevant log output. If your game crashes, this must be a crash-report
       placeholder: |
         If crashed either crash-xxx-server.txt or crash-xxx-client.txt
         Otherwise logs/debug.log
-      render: bash
   - type: textarea
     id: reproduce
     attributes:
