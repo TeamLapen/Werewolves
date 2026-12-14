@@ -57,6 +57,7 @@ public class WerewolvesCreativeTab {
             add(JACARANDA_PRESSURE_PLATE);
             add(JACARANDA_BUTTON);
             add(JACARANDA_SIGN);
+            add(JACARANDA_HANGING_SIGN);
             add(JACARANDA_BOAT);
             add(JACARANDA_CHEST_BOAT);
 
@@ -76,6 +77,7 @@ public class WerewolvesCreativeTab {
             add(MAGIC_PRESSURE_PLATE);
             add(MAGIC_BUTTON);
             add(MAGIC_SIGN);
+            add(MAGIC_HANGING_SIGN);
             add(MAGIC_BOAT);
             add(MAGIC_CHEST_BOAT);
         }

@@ -70,6 +70,7 @@
   "block.werewolves.jacaranda_planks": "Jacaranda Planks",
   "block.werewolves.jacaranda_pressure_plate": "Jacaranda Pressure Plate",
   "block.werewolves.jacaranda_sapling": "Jacaranda Sapling",
+  "block.werewolves.jacaranda_hanging_sign": "Jacaranda Hanging Sign",
   "block.werewolves.jacaranda_sign": "Jacaranda Sign",
   "block.werewolves.jacaranda_slab": "Jacaranda Slab",
   "block.werewolves.jacaranda_stairs": "Jacaranda Stairs",
@@ -84,6 +85,7 @@
   "block.werewolves.magic_planks": "Magic Planks",
   "block.werewolves.magic_pressure_plate": "Magic Pressure Plate",
   "block.werewolves.magic_sapling": "Magic Sapling",
+  "block.werewolves.magic_hanging_sign": "Magic Hanging Sign",
   "block.werewolves.magic_sign": "Magic Sign",
   "block.werewolves.magic_slab": "Magic Slab",
   "block.werewolves.magic_stairs": "Magic Stairs",
@@ -264,8 +266,10 @@
   "item.werewolves.wolf_berries": "Wolf Berries",
   "item.werewolves.wolfsbane_finder": "Wolfsbane Finder",
   "item.werewolves.quarrel_silver": "Silver Quarrel",
+  "item.werewolves.jacaranda_hanging_sign": "Jacaranda Hanging Sign",
   "item.werewolves.jacaranda_sign": "Jacaranda Sign",
   "item.werewolves.magic_sign": "Magic Sign",
+  "item.werewolves.magic_hanging_sign": "Magic Hanging Sign",
 
   "itemGroup.werewolves": "Werewolves: Werewolf",
 
