@@ -9,6 +9,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
+import de.teamlapen.faction.api.client.ShaderHandler;
 import de.teamlapen.library.client.renderer.NoOpOutlineBufferSource;
 import de.teamlapen.werewolves.api.WIdentifier;
 import de.teamlapen.werewolves.common.config.ModConfig;
@@ -41,6 +42,7 @@ import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEve
 import net.neoforged.neoforge.event.level.LevelEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.UnknownNullability;
+import org.joml.Matrix4fStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -54,6 +56,10 @@ import java.util.Set;
  * the world: dimmed world with vignette, and the silhouettes heavily blurred into a colored fog.
  * <p>
  * Shader parameters that change every frame are passed through the 1x1 {@link #paramsTarget}, as post chain uniforms are static.
+ * <p>
+ * With a shader pack the world is only finished once the pack's final pass has run, so everything is done after the
+ * level instead (see {@link de.teamlapen.faction.api.client.IShaderPackDeferredRenderer}). The silhouettes take no part
+ * in the pack's rendering, so the vision looks the same with and without one.
  */
 public class RenderHandler implements ResourceManagerReloadListener {
     private static final int ENTITY_NEAR_SQ_DISTANCE = 100;
@@ -140,10 +146,37 @@ public class RenderHandler implements ResourceManagerReloadListener {
     }
 
     @SubscribeEvent
-    public void onRenderWorldLast(RenderLevelStageEvent.AfterWeather event) {
-        if (!shouldRenderVision() || this.visionBuffer == null) return;
+    public void onRenderLevelAfterWeather(RenderLevelStageEvent.AfterWeather event) {
+        if (!ShaderHandler.renderer().drawAfterLevel()) {
+            renderVision(event);
+        }
+    }
+
+    @SubscribeEvent
+    public void onRenderLevelAfterLevel(RenderLevelStageEvent.AfterLevel event) {
+        if (ShaderHandler.renderer().drawAfterLevel()) {
+            // The level's view rotation has been popped off the stack by now, the entities are submitted camera-relative without it
+            Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
+            modelViewStack.pushMatrix();
+            modelViewStack.mul(event.getModelViewMatrix());
+            try {
+                renderVision(event);
+            } finally {
+                modelViewStack.popMatrix();
+            }
+        }
+    }
+
+    private void renderVision(RenderLevelStageEvent event) {
+        if (!shouldRenderVision() || this.visionBuffer == null) {
+            this.cachedRenderStates = List.of();
+            return;
+        }
         PostChain chain = this.mc().getShaderManager().getPostChain(SENSE_POST_CHAIN, SENSE_TARGETS);
-        if (chain == null) return;
+        if (chain == null) {
+            this.cachedRenderStates = List.of();
+            return;
+        }
         RenderTarget main = this.mc().getMainRenderTarget();
         RenderTarget sense = getOrResizeTargets(main.width, main.height);
         float progress = getVisionProgress();
@@ -160,7 +193,7 @@ public class RenderHandler implements ResourceManagerReloadListener {
         frame.execute(this.mc().gameRenderer.resourcePool);
     }
 
-    private void renderSilhouettes(RenderLevelStageEvent.AfterWeather event) {
+    private void renderSilhouettes(RenderLevelStageEvent event) {
         PoseStack poseStack = new PoseStack();
         ModelPartFeatureRenderer parts = this.mc().gameRenderer.getFeatureRenderDispatcher().werewolves$modelPartFeatureRenderer();
         ModelFeatureRenderer models = this.mc().gameRenderer.getFeatureRenderDispatcher().werewolves$modelFeatureRenderer();
