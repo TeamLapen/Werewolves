@@ -7,7 +7,8 @@ version = "${mod_version}"
 displayName = "${mod_name}"
 updateJSONURL = "${mod_update_url}"
 displayURL = "${mod_url}"
-logoFile = "logo.png"
+bannerFile = "banner.png"
+iconFile = "logo.png"
 credits = '''
 RebelT (models/textures), Maxanier (vampirism), 1LiterZinalco (models) Йода (textures), CritterCarnival (textures), Talonerd (textures), https://freesound.org (sounds), Mike (testing/ideas), LilCatGod (testing/ideas)
 '''
