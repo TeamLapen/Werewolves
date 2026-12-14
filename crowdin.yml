@@ -3,7 +3,7 @@ base_path: "."
 
 preserve_hierarchy: true
 pull_request_labels:
-    - Translations
+  - Translations
 files:
   - source: /projects/werewolves/src/main/resources/assets/werewolves/lang/en_us.json
     translation: /projects/werewolves/src/main/resources/assets/werewolves/lang/%locale_with_underscore%.%file_extension%
