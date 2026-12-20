@@ -478,6 +478,7 @@ public class ModTagsProvider {
             this.tag(ModFactionsTags.IS_WEREWOLF).add(ModFactions.WEREWOLF.getRawKey());
             this.tag(ModFactionsTags.WEREWOLF_MINION_TARGETS);
             this.tag(FactionTags.ALL_FACTIONS).addTag(ModFactionsTags.IS_WEREWOLF);
+            this.tag(FactionTags.CAN_RAID).addTag(ModFactionsTags.IS_WEREWOLF);
         }
     }
 
