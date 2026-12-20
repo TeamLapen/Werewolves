@@ -13,6 +13,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,7 +44,9 @@ public class ExpBar extends AbstractWidget {
         var color = ModFactions.WEREWOLF.get().getColor();
 
         graphics.blit(RenderPipelines.GUI_TEXTURED, ICON, this.getX() + 5, this.getY() + 6, 0, 0, 5, 111,256,256,color);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, ICON, this.getX() + 5, this.getY() + 6 + (111 - ySize), 5, (111 - ySize), 5, ySize,256,256, color);
+        // the filled part uses a lighter shade of the faction color so it stands out from the empty track
+        int fillColor = ARGB.srgbLerp(0.35f, ARGB.opaque(color), ARGB.white(1f));
+        graphics.blit(RenderPipelines.GUI_TEXTURED, ICON, this.getX() + 5, this.getY() + 6 + (111 - ySize), 5, (111 - ySize), 5, ySize,256,256, fillColor);
 
         if (this.isHovered()) {
             LevelProgressHandler handler = handler();
