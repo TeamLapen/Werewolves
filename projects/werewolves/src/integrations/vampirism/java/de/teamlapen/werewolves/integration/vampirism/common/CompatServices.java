@@ -17,6 +17,7 @@ public class CompatServices extends Services {
         CompatBlocks.register(bus);
         CompatBlockEntities.register(bus);
         bus.addListener(CompatEventHandler::appendCreativeTab);
+        bus.addListener(CompatEventHandler::modifyDefaultComponents);
         bus.addListener(CompatDataProvider::onGatherData);
         bus.addListener(CompatDataMaps::registerDataMaps);
         bus.addListener(CompatPacks::addPackFinders);

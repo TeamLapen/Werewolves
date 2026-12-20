@@ -48,7 +48,7 @@ public class ModItems {
     public static final DeferredItem<AxeItem> SILVER_AXE = ITEMS.registerItem("silver_axe", (props) -> new AxeItem(SILVER, 6.0f, -3.1f, props));
     public static final DeferredItem<Item> SILVER_PICKAXE = ITEMS.registerItem("silver_pickaxe", (props) -> new Item(props.pickaxe(SILVER, 1, -2.8f)));
     public static final DeferredItem<SilverSwordItem> SILVER_SWORD = ITEMS.registerItem("silver_sword", (props) -> new SilverSwordItem(props, SILVER, 3, -2.4f));
-    private static final FoodProperties LIVER_FOOD = new FoodProperties.Builder().nutrition(6).saturationModifier(0.4f).build();
+    public static final FoodProperties LIVER_FOOD = new FoodProperties.Builder().nutrition(6).saturationModifier(0.4f).build();
     public static final DeferredItem<Item> LIVER = ITEMS.registerItem("liver", props -> new Item(props.factions$factionFood(new FactionFoodList(LIVER_FOOD, List.of()), Consumables.defaultFood().build())));
     public static final DeferredItem<Item> CRACKED_BONE = ITEMS.registerItem("cracked_bone", Item::new);
     public static final DeferredItem<WerewolfToothItem> WEREWOLF_TOOTH = ITEMS.registerItem("werewolf_tooth", WerewolfToothItem::new);

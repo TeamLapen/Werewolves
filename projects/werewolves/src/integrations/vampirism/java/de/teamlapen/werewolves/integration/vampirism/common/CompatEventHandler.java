@@ -1,5 +1,8 @@
 package de.teamlapen.werewolves.integration.vampirism.common;
 
+import de.teamlapen.faction.common.core.FactionDataComponents;
+import de.teamlapen.faction.common.world.items.consume.FactionFoodList;
+import de.teamlapen.vampirism.common.world.items.consume.ModFoods;
 import de.teamlapen.werewolves.common.core.ModItems;
 import de.teamlapen.werewolves.integration.vampirism.common.core.CompatItems;
 import de.teamlapen.vampirism.api.world.entity.IExtendedCreatureVampirism;
@@ -13,6 +16,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 public class CompatEventHandler {
@@ -28,6 +32,13 @@ public class CompatEventHandler {
             event.insertAfter(CompatItems.WOLFSBANE_DIFFUSER_CORE.toStack(), CompatItems.WOLFSBANE_DIFFUSER_CORE_STRONG.toStack(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.insertAfter(CompatItems.WOLFSBANE_DIFFUSER_CORE_STRONG.toStack(), CompatItems.WOLFSBANE_DIFFUSER_CORE_LONG.toStack(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         }
+    }
+
+    /**
+     * Vampires drink the liver to fill their blood bar instead of eating it as human food
+     */
+    public static void modifyDefaultComponents(ModifyDefaultComponentsEvent event) {
+        event.modify(ModItems.LIVER, (components, _, _) -> components.set(FactionDataComponents.FACTION_FOOD.get(), new FactionFoodList(ModItems.LIVER_FOOD, ModFoods.vampireFood(ModItems.LIVER_FOOD))));
     }
 
     /**
