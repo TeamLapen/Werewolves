@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ExpBar extends AbstractWidget {
@@ -46,10 +47,14 @@ public class ExpBar extends AbstractWidget {
 
         if (this.isHovered()) {
             LevelProgressHandler handler = handler();
-            graphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, List.of(
-                    Component.translatable("text.werewolves.skill_screen.level_progression_label"),
-                    Component.translatable("text.werewolves.skill_screen.prey_snatched", handler.getLevelProgress(), handler.getNeededProgress()).withStyle(ChatFormatting.GRAY)
-            ), mouseX, mouseY);
+            List<Component> tooltip = new ArrayList<>();
+            tooltip.add(Component.translatable("text.werewolves.skill_screen.level_progression_label"));
+            if (handler.hasNextLevel()) {
+                int needed = handler.getNeededProgress();
+                // progress keeps accumulating until the stone altar ritual resets it, so cap it like the bar
+                tooltip.add(Component.translatable("text.werewolves.skill_screen.prey_snatched", Math.min(handler.getLevelProgress(), needed), needed).withStyle(ChatFormatting.GRAY));
+            }
+            graphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, tooltip, mouseX, mouseY);
         }
     }
 

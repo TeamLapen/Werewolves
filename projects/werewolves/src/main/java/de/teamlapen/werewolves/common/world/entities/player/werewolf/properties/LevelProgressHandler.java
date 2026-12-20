@@ -19,6 +19,10 @@ public class LevelProgressHandler extends PropertyParentSync {
         return this.player.getLevel() != this.player.getMaxLevel() && this.levelProgress >= getNeededProgress();
     }
 
+    public boolean hasNextLevel() {
+        return WerewolfLevelConf.getInstance().getRequirementOpt(this.player.getLevel() + 1).isPresent();
+    }
+
     public float getLevelPerc() {
         return Mth.clamp((float) this.levelProgress / getNeededProgress(), 0, 1);
     }
