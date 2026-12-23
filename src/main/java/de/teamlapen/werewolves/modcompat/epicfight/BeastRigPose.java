@@ -32,6 +32,11 @@ public record BeastRigPose(Map<String, Vec3f> jointOffsets, Map<String, ArmFlex>
      */
     private static final float FULL_FLEX_DEGREES = 25F;
     private static final float NO_FLEX_DEGREES = 90F;
+    /**
+     * A held item rises with the bent forearm while standing and walking. From this forearm angle on it points exactly
+     * where the animation intends, so that weapon swings still match their trail.
+     */
+    private static final float NO_ITEM_RISE_DEGREES = 38F;
 
     /**
      * Middle of a held item's handle in the space of the Tool joints, in blocks: EF's item transform applied to the
@@ -43,9 +48,9 @@ public record BeastRigPose(Map<String, Vec3f> jointOffsets, Map<String, ArmFlex>
 
     public void applyTo(Pose pose, Armature armature) {
         // Measured on the untouched animation, before any joint moves.
-        float[] flex = new float[SIDES.length];
+        float[] forearmDegrees = new float[SIDES.length];
         for (int i = 0; i < SIDES.length; i++) {
-            flex[i] = flexAmount(pose, armature, SIDES[i]);
+            forearmDegrees[i] = forearmDegrees(pose, armature, SIDES[i]);
         }
         this.jointOffsets.forEach((joint, offset) -> {
             // Copy: the JointTransforms of a pose may be shared with animation data.
@@ -54,32 +59,37 @@ public record BeastRigPose(Map<String, Vec3f> jointOffsets, Map<String, ArmFlex>
             pose.putJointData(joint, transform);
         });
         for (int i = 0; i < SIDES.length; i++) {
-            this.flexArm(pose, armature, SIDES[i], flex[i]);
+            this.flexArm(pose, armature, SIDES[i], fade(forearmDegrees[i], NO_FLEX_DEGREES),
+                    fade(forearmDegrees[i], NO_ITEM_RISE_DEGREES));
         }
     }
 
-    private static float flexAmount(Pose pose, Armature armature, String side) {
+    private static float forearmDegrees(Pose pose, Armature armature, String side) {
         Matrix4f chest = OpenMatrix4f.exportToMojangMatrix(armature.getBoundTransformFor(pose, armature.searchJointByName("Chest")));
         Matrix4f hand = OpenMatrix4f.exportToMojangMatrix(armature.getBoundTransformFor(pose, armature.searchJointByName("Hand" + side)));
         Vector3f forearm = localTransform(armature, "Tool" + side).getTranslation(new Vector3f());
         chest.invert().transformDirection(hand.transformDirection(forearm)).normalize();
-        float degrees = (float) Math.toDegrees(Math.acos(Mth.clamp(-forearm.y, -1F, 1F)));
-        return 1F - Mth.clamp((degrees - FULL_FLEX_DEGREES) / (NO_FLEX_DEGREES - FULL_FLEX_DEGREES), 0F, 1F);
+        return (float) Math.toDegrees(Math.acos(Mth.clamp(-forearm.y, -1F, 1F)));
     }
 
-    /** Bends the upper arm and the forearm. Each child joint undoes its parent's bend, so it only changes position, not direction. */
-    private void flexArm(Pose pose, Armature armature, String side, float amount) {
+    private static float fade(float degrees, float end) {
+        return 1F - Mth.clamp((degrees - FULL_FLEX_DEGREES) / (end - FULL_FLEX_DEGREES), 0F, 1F);
+    }
+
+    /** Bends the upper arm and the forearm. The forearm undoes the bend of the upper arm, which only changes its position, not its direction. */
+    private void flexArm(Pose pose, Armature armature, String side, float amount, float itemRise) {
         ArmFlex upper = this.armFlexes.get("Arm" + side);
         Quaternionf upperBend = new Quaternionf().slerp(upper.rotation(), amount);
-        Quaternionf forearmBend = new Quaternionf().slerp(this.armFlexes.get("Hand" + side).rotation(), amount);
+        Quaternionf fullForearmBend = this.armFlexes.get("Hand" + side).rotation();
+        Quaternionf forearmBend = new Quaternionf().slerp(fullForearmBend, amount);
 
         JointTransform arm = pose.get("Arm" + side);
         arm.translation().add(upper.shift().copy().scale(amount));
         rotate(arm, new Quaternionf(), upperBend);
         rotate(pose.get("Hand" + side), undoParentBend(armature, "Hand" + side, upperBend), forearmBend);
-        // The held item keeps pointing where the animation intends.
         JointTransform tool = pose.get("Tool" + side);
-        rotate(tool, undoParentBend(armature, "Tool" + side, forearmBend), new Quaternionf());
+        Quaternionf unwantedBend = new Quaternionf().slerp(fullForearmBend, amount - itemRise);
+        rotate(tool, undoParentBend(armature, "Tool" + side, unwantedBend), new Quaternionf());
         // The offset brought the joint itself to the palm; pull it back so that the handle is there instead.
         Vector3f grip = tool.rotation().conjugate(new Quaternionf()).transform(new Vector3f(GRIP));
         tool.translation().add(new Vec3f(-grip.x, -grip.y, -grip.z));
