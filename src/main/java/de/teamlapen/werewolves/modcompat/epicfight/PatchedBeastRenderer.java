@@ -17,20 +17,16 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import org.jetbrains.annotations.Nullable;
-import yesman.epicfight.api.animation.JointTransform;
 import yesman.epicfight.api.animation.Pose;
 import yesman.epicfight.api.asset.AssetAccessor;
 import yesman.epicfight.api.client.model.SkinnedMesh;
 import yesman.epicfight.api.model.Armature;
 import yesman.epicfight.api.utils.math.OpenMatrix4f;
-import yesman.epicfight.api.utils.math.Vec3f;
 import yesman.epicfight.client.renderer.patched.entity.PatchedLivingEntityRenderer;
 import yesman.epicfight.client.renderer.patched.layer.PatchedArrowLayer;
 import yesman.epicfight.client.renderer.patched.layer.PatchedItemInHandLayer;
 import yesman.epicfight.client.renderer.patched.layer.PatchedLayer;
 import yesman.epicfight.client.world.capabilites.entitypatch.player.AbstractClientPlayerPatch;
-
-import java.util.Map;
 
 /**
  * Draws the werewolf beast form through Epic Fight's armature animation. The mesh is baked from the vanilla model
@@ -87,12 +83,7 @@ public class PatchedBeastRenderer extends PatchedLivingEntityRenderer<AbstractCl
 
     @Override
     public void setJointTransforms(AbstractClientPlayerPatch<AbstractClientPlayer> patch, Armature armature, Pose pose, float partialTicks) {
-        // Copy: the JointTransforms of a pose may be shared with animation data.
-        for (Map.Entry<String, Vec3f> offset : this.baked().jointOffsets().entrySet()) {
-            JointTransform transform = pose.orElseEmpty(offset.getKey()).copy();
-            transform.translation().add(offset.getValue());
-            pose.putJointData(offset.getKey(), transform);
-        }
+        this.baked().pose().applyTo(pose, armature);
     }
 
     public void close() {

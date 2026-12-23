@@ -9,9 +9,9 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.client.model.geom.ModelPart;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import yesman.epicfight.api.animation.Joint;
-import yesman.epicfight.api.animation.JointTransform;
 import yesman.epicfight.api.animation.Pose;
 import yesman.epicfight.api.client.model.MeshPartDefinition;
 import yesman.epicfight.api.client.model.SingleGroupVertexBuilder;
@@ -30,11 +30,12 @@ import java.util.Map;
 /**
  * Bakes the vanilla {@link ModelPart} beast model into an Epic Fight {@link SkinnedMesh}, one rigid joint per cube,
  * weighted to the standard biped armature. Instead of editing the armature, the biped joints are moved onto the
- * werewolf pivots with a constant per joint translation ({@link BakedRig#jointOffsets}) that the renderer adds to the pose.
+ * werewolf pivots at render time by {@link BeastRigPose}. Arms are baked straight like the biped's; their natural bend is
+ * part of the pose, because it has to give way when an animation reaches out.
  */
 public final class WerewolfRigBaker {
 
-    public record BakedRig(SkinnedMesh mesh, Map<String, Vec3f> jointOffsets) {
+    public record BakedRig(SkinnedMesh mesh, BeastRigPose pose) {
     }
 
     private static final float PX = 1F / 16F;
@@ -97,28 +98,35 @@ public final class WerewolfRigBaker {
     }
 
     public static BakedRig bake(ModelPart root, Armature biped) {
-        applyRestPose(root);
-
         PoseStack poseStack = new PoseStack();
         poseStack.mulPose(Axis.YP.rotationDegrees(180));
         poseStack.mulPose(Axis.XP.rotationDegrees(180));
         poseStack.translate(0, -FEET_Y, 0);
 
+        applyIdlePose(root);
+        Map<String, Matrix4f> bentPartPose = partPoses(root, poseStack);
+        straightenArms(root);
         Map<String, Matrix4f> partPose = partPoses(root, poseStack);
 
-        Map<String, Vector3f> anchorPos = new HashMap<>();
-        ANCHORS.forEach((joint, a) -> {
-            Matrix4f part = partPose.get(a.part());
-            if (part == null) {
-                throw new IllegalStateException("Anchor part '" + a.part() + "' of joint " + joint + " was not visited");
-            }
-            anchorPos.put(joint, part.transformPosition(new Vector3f(a.px()).mul(PX)));
-        });
-
+        Map<String, Vector3f> anchorPos = anchorPositions(partPose);
+        Map<String, Vector3f> bentAnchorPos = anchorPositions(bentPartPose);
         Map<String, Vec3f> jointOffsets = new HashMap<>();
         Map<Integer, Vector3f> shift = new HashMap<>();
         Map<String, Integer> jointIds = new HashMap<>();
-        walk(biped.rootJoint, new Matrix4f(), new Matrix4f(), anchorPos, jointOffsets, shift, jointIds);
+        Map<String, Quaternionf> jointRotations = new HashMap<>();
+        walk(biped.rootJoint, new Matrix4f(), new Matrix4f(), anchorPos, jointOffsets, shift, jointIds, jointRotations);
+
+        Map<String, BeastRigPose.ArmFlex> armFlexes = new HashMap<>();
+        for (String joint : new String[]{"Arm_R", "Arm_L", "Hand_R", "Hand_L"}) {
+            String part = ANCHORS.get(joint).part();
+            Quaternionf toJoint = jointRotations.get(joint).conjugate(new Quaternionf());
+            Quaternionf bend = rotation(bentPartPose.get(part)).mul(rotation(partPose.get(part)).conjugate());
+            Vector3f pivotShift = toJoint.transform(new Vector3f(bentAnchorPos.get(joint)).sub(anchorPos.get(joint)));
+            armFlexes.put(joint, new BeastRigPose.ArmFlex(
+                    new Quaternionf(toJoint).mul(bend).mul(jointRotations.get(joint)),
+                    new Vec3f(pivotShift.x, pivotShift.y, pivotShift.z)));
+        }
+        BeastRigPose rigPose = new BeastRigPose(jointOffsets, armFlexes);
 
         List<SingleGroupVertexBuilder> vertices = new ArrayList<>();
         root.visit(poseStack, (pose, path, index, cube) -> {
@@ -144,8 +152,8 @@ public final class WerewolfRigBaker {
             }
         }
 
-        verify(biped, jointOffsets, anchorPos);
-        return new BakedRig(SingleGroupVertexBuilder.loadVertexInformation(vertices, indices), jointOffsets);
+        verify(biped, rigPose, bentAnchorPos);
+        return new BakedRig(SingleGroupVertexBuilder.loadVertexInformation(vertices, indices), rigPose);
     }
 
     /** The layer root comes from PlayerModel.createMesh and also holds vanilla humanoid parts; only the body subtree is ever rendered. */
@@ -175,18 +183,45 @@ public final class WerewolfRigBaker {
         return poses;
     }
 
+    private static Map<String, Vector3f> anchorPositions(Map<String, Matrix4f> partPose) {
+        Map<String, Vector3f> positions = new HashMap<>();
+        ANCHORS.forEach((joint, a) -> {
+            Matrix4f part = partPose.get(a.part());
+            if (part == null) {
+                throw new IllegalStateException("Anchor part '" + a.part() + "' of joint " + joint + " was not visited");
+            }
+            positions.put(joint, part.transformPosition(new Vector3f(a.px()).mul(PX)));
+        });
+        return positions;
+    }
+
+    private static Quaternionf rotation(Matrix4f matrix) {
+        return matrix.getUnnormalizedRotation(new Quaternionf());
+    }
+
     /**
-     * Idle pose players actually see: the hip stays vertical like in WerewolfBeastModel.setupAnim. Arms keep their bent
-     * layer pose, so animations bend them on top of it; held items still point where the animation intends, because
-     * Tool_R / Tool_L only move to the claw and keep the biped hand's orientation. Tail and ears keep their layer pose.
+     * Idle pose players actually see: the hip stays vertical like in WerewolfBeastModel.setupAnim, everything else keeps
+     * its layer pose.
      */
-    private static void applyRestPose(ModelPart root) {
+    private static void applyIdlePose(ModelPart root) {
         ModelPart body = root.getChild(WerewolfBeastModel.BODY);
         body.getChild(WerewolfBeastModel.HIP).xRot = -body.xRot;
     }
 
+    /** Lets both arms hang straight down like the biped's: the upper arm cancels the body lean, the forearm is reset. */
+    private static void straightenArms(ModelPart root) {
+        ModelPart body = root.getChild(WerewolfBeastModel.BODY);
+        ModelPart armRight = body.getChild(WerewolfBeastModel.ARM_RIGHT);
+        ModelPart armLeft = body.getChild(WerewolfBeastModel.ARM_LEFT);
+        armRight.setRotation(-body.xRot, 0, 0);
+        armLeft.setRotation(-body.xRot, 0, 0);
+        armRight.getChild(WerewolfBeastModel.ARM_RIGHT_2).setRotation(0, 0, 0);
+        armLeft.getChild(WerewolfBeastModel.ARM_LEFT_2).setRotation(0, 0, 0);
+    }
+
     private static void walk(Joint joint, Matrix4f parentB, Matrix4f parentRig, Map<String, Vector3f> anchorPos,
-                             Map<String, Vec3f> jointOffsets, Map<Integer, Vector3f> shift, Map<String, Integer> jointIds) {
+                             Map<String, Vec3f> jointOffsets, Map<Integer, Vector3f> shift, Map<String, Integer> jointIds,
+                             Map<String, Quaternionf> jointRotations) {
         Matrix4f local = OpenMatrix4f.exportToMojangMatrix(joint.getLocalTransform());
         Matrix4f bind = new Matrix4f(parentB).mul(local);
         Matrix4f rigLocal = new Matrix4f(local);
@@ -200,15 +235,16 @@ public final class WerewolfRigBaker {
         Matrix4f rig = new Matrix4f(parentRig).mul(rigLocal);
         shift.put(joint.getId(), bind.getTranslation(new Vector3f()).sub(rig.getTranslation(new Vector3f())));
         jointIds.put(joint.getName(), joint.getId());
+        jointRotations.put(joint.getName(), rotation(rig));
         for (Joint sub : joint.getSubJoints()) {
-            walk(sub, bind, rig, anchorPos, jointOffsets, shift, jointIds);
+            walk(sub, bind, rig, anchorPos, jointOffsets, shift, jointIds, jointRotations);
         }
     }
 
-    /** Runs EF's own pose composition with the offsets applied; proves the offset math and the left/right mapping. */
-    private static void verify(Armature biped, Map<String, Vec3f> jointOffsets, Map<String, Vector3f> anchorPos) {
+    /** Runs EF's own pose composition on the rest pose; proves the offset and arm bend math and the left/right mapping. */
+    private static void verify(Armature biped, BeastRigPose rigPose, Map<String, Vector3f> anchorPos) {
         Pose pose = new Pose();
-        jointOffsets.forEach((name, d) -> pose.putJointData(name, JointTransform.translation(d.copy())));
+        rigPose.applyTo(pose, biped);
         OpenMatrix4f[] rest = biped.getPoseAsTransformMatrix(pose, false);
         anchorPos.forEach((name, want) -> {
             OpenMatrix4f m = rest[biped.searchJointByName(name).getId()];
