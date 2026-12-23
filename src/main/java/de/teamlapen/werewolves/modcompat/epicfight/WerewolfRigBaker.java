@@ -41,8 +41,8 @@ public final class WerewolfRigBaker {
     private static final float PX = 1F / 16F;
     /** Model space y of the feet, in blocks. Vanilla humanoid layers put the feet at y=24px. */
     private static final float FEET_Y = 1.5F;
-    /** Distance from the forearm pivot to the palm along the forearm, px. */
-    private static final float PALM_Y_PX = 8.8F;
+    /** Where a handle is held, px in the forearm part's space: past the end of the forearm box, between thumb and fingers. */
+    private static final float PALM_Y_PX = 10.5F;
     /** Where the thigh box and the shank box of a leg meet, px in the thigh part's space. */
     private static final float KNEE_Y_PX = 4F;
     private static final float KNEE_Z_PX = 3F;
@@ -247,9 +247,10 @@ public final class WerewolfRigBaker {
         rigPose.applyTo(pose, biped);
         OpenMatrix4f[] rest = biped.getPoseAsTransformMatrix(pose, false);
         anchorPos.forEach((name, want) -> {
-            OpenMatrix4f m = rest[biped.searchJointByName(name).getId()];
-            if (Math.abs(m.m30 - want.x) > ANCHOR_TOLERANCE || Math.abs(m.m31 - want.y) > ANCHOR_TOLERANCE || Math.abs(m.m32 - want.z) > ANCHOR_TOLERANCE) {
-                throw new IllegalStateException("Joint " + name + " lands at (" + m.m30 + ", " + m.m31 + ", " + m.m32 + ") instead of " + want);
+            Vector3f held = name.startsWith("Tool") ? new Vector3f(BeastRigPose.GRIP) : new Vector3f();
+            Vector3f got = OpenMatrix4f.exportToMojangMatrix(rest[biped.searchJointByName(name).getId()]).transformPosition(held);
+            if (got.distance(want) > ANCHOR_TOLERANCE) {
+                throw new IllegalStateException("Joint " + name + " lands at " + got + " instead of " + want);
             }
         });
         for (String joint : new String[]{"Arm", "Hand", "Tool", "Thigh", "Leg"}) {

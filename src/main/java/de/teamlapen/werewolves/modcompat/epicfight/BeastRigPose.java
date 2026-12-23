@@ -33,6 +33,12 @@ public record BeastRigPose(Map<String, Vec3f> jointOffsets, Map<String, ArmFlex>
     private static final float FULL_FLEX_DEGREES = 25F;
     private static final float NO_FLEX_DEGREES = 90F;
 
+    /**
+     * Middle of a held item's handle in the space of the Tool joints, in blocks: EF's item transform applied to the
+     * vanilla handheld model. This point sits in the palm, so an item turning in the hand does not slide up the forearm.
+     */
+    static final Vector3f GRIP = new Vector3f(0F, 0.0965F, -0.01F);
+
     private static final String[] SIDES = {"_R", "_L"};
 
     public void applyTo(Pose pose, Armature armature) {
@@ -72,7 +78,11 @@ public record BeastRigPose(Map<String, Vec3f> jointOffsets, Map<String, ArmFlex>
         rotate(arm, new Quaternionf(), upperBend);
         rotate(pose.get("Hand" + side), undoParentBend(armature, "Hand" + side, upperBend), forearmBend);
         // The held item keeps pointing where the animation intends.
-        rotate(pose.get("Tool" + side), undoParentBend(armature, "Tool" + side, forearmBend), new Quaternionf());
+        JointTransform tool = pose.get("Tool" + side);
+        rotate(tool, undoParentBend(armature, "Tool" + side, forearmBend), new Quaternionf());
+        // The offset brought the joint itself to the palm; pull it back so that the handle is there instead.
+        Vector3f grip = tool.rotation().conjugate(new Quaternionf()).transform(new Vector3f(GRIP));
+        tool.translation().add(new Vec3f(-grip.x, -grip.y, -grip.z));
     }
 
     /** Composes {@code before * animation * after}. EF reads quaternions as the inverse of what JOML does, hence the conjugates. */
