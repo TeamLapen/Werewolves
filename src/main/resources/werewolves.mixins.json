@@ -24,7 +24,8 @@
     "entity.MixinVillagerEntity",
     "entity.MobMixin",
     "entity.PlayerAccessor",
-    "entity.PlayerEntityMixin"
+    "entity.PlayerEntityMixin",
+    "modcompat.epicfight.EpicFightWerewolvesCompatMixin"
   ],
   "client": [
     "client.ClientModLoaderAccessor",
