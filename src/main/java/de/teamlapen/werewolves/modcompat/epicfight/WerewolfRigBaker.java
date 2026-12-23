@@ -40,7 +40,7 @@ public final class WerewolfRigBaker {
     private static final float PX = 1F / 16F;
     /** Model space y of the feet, in blocks. Vanilla humanoid layers put the feet at y=24px. */
     private static final float FEET_Y = 1.5F;
-    /** Distance from the arm pivot to the palm along the straightened forearm, px. */
+    /** Distance from the forearm pivot to the palm along the forearm, px. */
     private static final float PALM_Y_PX = 8.8F;
     /** Where the thigh box and the shank box of a leg meet, px in the thigh part's space. */
     private static final float KNEE_Y_PX = 4F;
@@ -176,19 +176,13 @@ public final class WerewolfRigBaker {
     }
 
     /**
-     * Idle pose players actually see. The hip stays vertical like in WerewolfBeastModel.setupAnim, and the arms rest
-     * vertical like the biped's so animated weapons point where the animation intends: the upper arm cancels the body
-     * lean, the forearm is reset. Tail and ears keep their layer pose.
+     * Idle pose players actually see: the hip stays vertical like in WerewolfBeastModel.setupAnim. Arms keep their bent
+     * layer pose, so animations bend them on top of it; held items still point where the animation intends, because
+     * Tool_R / Tool_L only move to the claw and keep the biped hand's orientation. Tail and ears keep their layer pose.
      */
     private static void applyRestPose(ModelPart root) {
         ModelPart body = root.getChild(WerewolfBeastModel.BODY);
-        float lean = body.xRot;
-        body.getChild(WerewolfBeastModel.HIP).xRot = -lean;
-        for (String arm : new String[]{WerewolfBeastModel.ARM_RIGHT, WerewolfBeastModel.ARM_LEFT}) {
-            ModelPart upper = body.getChild(arm);
-            upper.setRotation(-lean, 0, 0);
-            upper.getChild(arm.equals(WerewolfBeastModel.ARM_RIGHT) ? WerewolfBeastModel.ARM_RIGHT_2 : WerewolfBeastModel.ARM_LEFT_2).setRotation(0, 0, 0);
-        }
+        body.getChild(WerewolfBeastModel.HIP).xRot = -body.xRot;
     }
 
     private static void walk(Joint joint, Matrix4f parentB, Matrix4f parentRig, Map<String, Vector3f> anchorPos,
