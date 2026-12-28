@@ -59,6 +59,11 @@ dependencies {
         runtimeOnly "com.github.glitchfiend:TerraBlender-neoforge:${project.terrablender_version}"
     }
 
+    // Optional compat: compileOnly keeps it out of the published dependencies,
+    // runtimeOnly loads it in the dev runs (runClient) so the modcompat/epicfight package can be tested
+    compileOnly "maven.modrinth:epic-fight:${project.epicfight_version}"
+    runtimeOnly "maven.modrinth:epic-fight:${project.epicfight_version}"
+
     if (include_jade.toBoolean()) {
         runtimeOnly "curse.maven:jade-324717:" + project.jade_version
     }

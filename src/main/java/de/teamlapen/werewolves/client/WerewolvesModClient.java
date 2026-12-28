@@ -4,12 +4,14 @@ import de.teamlapen.lib.lib.util.IInitListener;
 import de.teamlapen.werewolves.WerewolvesMod;
 import de.teamlapen.werewolves.client.core.*;
 import de.teamlapen.werewolves.core.RegistryManager;
+import de.teamlapen.werewolves.modcompat.epicfight.EpicFightCompat;
 import de.teamlapen.werewolves.proxy.ClientProxy;
 import de.teamlapen.werewolves.proxy.Proxy;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
@@ -57,6 +59,9 @@ public class WerewolvesModClient {
         NeoForge.EVENT_BUS.register(this.modHUDOverlay);
         NeoForge.EVENT_BUS.register(new ModKeys(this.clientEventHandler));
         NeoForge.EVENT_BUS.register(this.renderHandler);
+        if (ModList.get().isLoaded("epicfight")) {
+            EpicFightCompat.register();
+        }
 
     }
 
@@ -72,6 +77,9 @@ public class WerewolvesModClient {
     @SubscribeEvent
     public void onAddLayers(EntityRenderersEvent.AddLayers event) {
         this.modPlayerRenderer = new ModPlayerRenderer(event.getContext());
+        if (ModList.get().isLoaded("epicfight")) {
+            EpicFightCompat.onAddLayers(event);
+        }
     }
 
     public ClientEventHandler getClientEventHandler() {

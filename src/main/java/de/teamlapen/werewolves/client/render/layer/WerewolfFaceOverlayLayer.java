@@ -39,14 +39,18 @@ public class WerewolfFaceOverlayLayer<T extends LivingEntity, E extends Werewolf
         if (entity.isInvisible()) {
             return;
         }
+        VertexConsumer vertexBuilderEye = bufferIn.getBuffer(getEyeRenderType(entity));
+        this.getParentModel().renderToBuffer(matrixStack, vertexBuilderEye, packedLightIn, OverlayTexture.NO_OVERLAY);
+    }
+
+    /** Also used by the Epic Fight compat, which draws the eyes with its own mesh. */
+    public RenderType getEyeRenderType(T entity) {
         IWerewolf werewolf = entity instanceof IWerewolf ? (IWerewolf) entity : WerewolfPlayer.get(((Player) entity));
         int eyeType = Math.max(0, Math.min(getEyeType(werewolf), eyeOverlays.length - 1));
         ResourceLocation eyeTexture = eyeOverlays[eyeType];
         // Non-glowing eyes share the body's render type (entityTranslucent for PlayerModel) so they are drawn in the
         // same pass as the body; a cutout type can be flushed before the translucent body and get painted over.
-        RenderType eyeRenderType = hasGlowingEyes(werewolf) ? RenderType.eyes(eyeTexture) : this.getParentModel().renderType(eyeTexture);
-        VertexConsumer vertexBuilderEye = bufferIn.getBuffer(eyeRenderType);
-        this.getParentModel().renderToBuffer(matrixStack, vertexBuilderEye, packedLightIn, OverlayTexture.NO_OVERLAY);
+        return hasGlowingEyes(werewolf) ? RenderType.eyes(eyeTexture) : this.getParentModel().renderType(eyeTexture);
     }
 
     public int getEyeType(IWerewolf werewolf) {
